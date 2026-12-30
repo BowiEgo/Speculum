@@ -1,0 +1,166 @@
+/* Speculum 出版物视觉契约：Paper Editorial（默认） & Study Dark */
+
+:root,
+[data-theme="paper"] {
+  --bg-canvas: #f6f2ea;
+  --reader-desk: #e9e4da;
+  --citation-wash: rgba(196, 128, 36, .26);
+  --citation-line: rgba(158, 62, 45, .64);
+  --reflow-citation-bg: rgba(188, 72, 46, 0.22);
+  --reflow-citation-bg-quote: rgba(184, 62, 38, 0.26);
+  --reflow-citation-ring: rgba(158, 62, 45, 0.36);
+  --reflow-citation-line: #9e3e2d;
+  --reflow-citation-ink: #1d1b18;
+  --bg-surface: #efe9dc;
+  --bg-elevated: #fcf9f2;
+  --bg-paper-page: #f8f4eb;
+  --bg-hover: #e7dfd0;
+
+  --text-primary: #1d1b18;
+  --text-secondary: #6c6459;
+  --text-muted: #8f8679;
+
+  --accent-gold: #966f2d;
+  --accent-gold-soft: rgba(150, 111, 45, 0.12);
+  --accent-vermilion: #9e3e2d;
+  --accent-vermilion-soft: rgba(158, 62, 45, 0.11);
+  --accent-slate: #43566d;
+  --accent-slate-soft: rgba(67, 86, 109, 0.12);
+  --accent-note: #3d6352;
+  --accent-note-soft: rgba(61, 99, 82, 0.12);
+
+  --border-hairline: #d6cdbb;
+  --border-subtle: rgba(182, 168, 144, 0.45);
+  --border-heavy: #2a2621;
+  --bg-track: rgba(150, 111, 45, 0.08);
+  --shadow-card: 0 1px 2px rgba(42, 34, 22, 0.04), 0 4px 12px rgba(42, 34, 22, 0.03);
+  --shadow-card-hover: 0 2px 6px rgba(42, 34, 22, 0.06), 0 8px 20px rgba(42, 34, 22, 0.05);
+  --shadow-control: 0 1px 3px rgba(42, 34, 22, 0.10);
+
+  --pdf-page-shadow: 0 1px 2px rgba(55, 43, 25, .08), 0 5px 16px rgba(55, 43, 25, .07);
+  --selection-bg: rgba(150, 111, 45, 0.28);
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #0c1727;
+  --reader-desk: #09121e;
+  --citation-wash: rgba(235, 189, 104, .24);
+  --citation-line: rgba(235, 189, 104, .68);
+  --reflow-citation-bg: rgba(217, 124, 105, 0.30);
+  --reflow-citation-bg-quote: rgba(224, 130, 110, 0.34);
+  --reflow-citation-ring: rgba(232, 146, 128, 0.50);
+  --reflow-citation-line: #e89280;
+  --reflow-citation-ink: #fff7ef;
+  --bg-surface: #0f2038;
+  --bg-elevated: #142946;
+  --bg-paper-page: #19283e;
+  --bg-hover: #1a3357;
+
+  --text-primary: #ece6dc;
+  --text-secondary: #a6b4c7;
+  --text-muted: #7b8da6;
+
+  --accent-gold: #d8b86a;
+  --accent-gold-soft: rgba(216, 184, 106, 0.16);
+  --accent-vermilion: #d97c69;
+  --accent-vermilion-soft: rgba(217, 124, 105, 0.16);
+  --accent-slate: #93b3d6;
+  --accent-slate-soft: rgba(147, 179, 214, 0.16);
+  --accent-note: #7ab89b;
+  --accent-note-soft: rgba(122, 184, 155, 0.16);
+
+  --border-hairline: #233856;
+  --border-subtle: rgba(147, 179, 214, 0.16);
+  --border-heavy: #c9b995;
+  --bg-track: rgba(255, 255, 255, 0.05);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.22), 0 6px 16px rgba(0, 0, 0, 0.18);
+  --shadow-card-hover: 0 3px 8px rgba(0, 0, 0, 0.28), 0 10px 24px rgba(0, 0, 0, 0.24);
+  --shadow-control: 0 1px 3px rgba(0, 0, 0, 0.35);
+
+  --pdf-page-shadow: 0 1px 2px rgba(0, 0, 0, .24), 0 6px 20px rgba(0, 0, 0, .26);
+  --selection-bg: rgba(216, 184, 106, 0.34);
+}
+
+:root {
+  --font-serif: "Songti SC", "STSong", "SimSun", "Noto Serif SC", "Source Han Serif SC", "Baskerville", "Georgia", serif;
+  --font-term: "Georgia", "Times New Roman", serif;
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", monospace;
+}
+
+@keyframes scholium-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(158, 62, 45, 0.48);
+    background-color: rgba(158, 62, 45, 0.24);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(158, 62, 45, 0);
+    background-color: rgba(150, 111, 45, 0.16);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(158, 62, 45, 0);
+    background-color: transparent;
+  }
+}
+
+@keyframes reflow-citation-arrive {
+  0% {
+    box-shadow: 0 0 0 4px rgba(158, 62, 45, 0.36), inset 0 -2px 0 var(--reflow-citation-line);
+  }
+  100% {
+    box-shadow: 0 0 0 1px var(--reflow-citation-ring), inset 0 -2px 0 var(--reflow-citation-line);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reflow-prose mark[data-reflow-citation] {
+    animation: none !important;
+  }
+}
+
+
+.editorial-prose {
+  max-width: 68ch;
+  font: var(--guide-size,16px)/var(--guide-leading,1.85) var(--guide-font,var(--font-sans));
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+}
+.editorial-prose h1,
+.editorial-prose h2,
+.editorial-prose h3 {
+  font-family: var(--font-serif);
+  color: var(--text-primary);
+  letter-spacing: 0.01em;
+}
+.editorial-prose h1 {
+  font-size: 1.55em;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border-hairline);
+  padding-bottom: 0.5rem;
+  margin: 0 0 1.25rem 0;
+}
+.editorial-prose h2 {
+  font-size: 1.2em;
+  font-weight: 600;
+  margin: 1.75rem 0 0.75rem 0;
+}
+.editorial-prose h3 {
+  font-family: var(--font-serif);
+  color: var(--text-primary);
+  letter-spacing: 0.01em;
+}
+.editorial-prose p {
+  margin: var(--guide-gap, 14px) 0;
+}
+.editorial-prose blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 2px solid var(--accent-vermilion);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+}
+.editorial-prose ul,
+.editorial-prose ol {
+  margin: 0.6rem 0 0.9rem 1.25rem;
+  padding: 0;
+}

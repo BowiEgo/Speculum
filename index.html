@@ -1,0 +1,2217 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>镜阅 · 学术标注阅读器</title>
+<style>/* Speculum 出版物视觉契约：Paper Editorial（默认） & Study Dark */
+
+:root,
+[data-theme="paper"] {
+  --bg-canvas: #f6f2ea;
+  --reader-desk: #e9e4da;
+  --citation-wash: rgba(196, 128, 36, .26);
+  --citation-line: rgba(158, 62, 45, .64);
+  --reflow-citation-bg: rgba(188, 72, 46, 0.22);
+  --reflow-citation-bg-quote: rgba(184, 62, 38, 0.26);
+  --reflow-citation-ring: rgba(158, 62, 45, 0.36);
+  --reflow-citation-line: #9e3e2d;
+  --reflow-citation-ink: #1d1b18;
+  --bg-surface: #efe9dc;
+  --bg-elevated: #fcf9f2;
+  --bg-paper-page: #f8f4eb;
+  --bg-hover: #e7dfd0;
+
+  --text-primary: #1d1b18;
+  --text-secondary: #6c6459;
+  --text-muted: #8f8679;
+
+  --accent-gold: #966f2d;
+  --accent-gold-soft: rgba(150, 111, 45, 0.12);
+  --accent-vermilion: #9e3e2d;
+  --accent-vermilion-soft: rgba(158, 62, 45, 0.11);
+  --accent-slate: #43566d;
+  --accent-slate-soft: rgba(67, 86, 109, 0.12);
+  --accent-note: #3d6352;
+  --accent-note-soft: rgba(61, 99, 82, 0.12);
+
+  --border-hairline: #d6cdbb;
+  --border-subtle: rgba(182, 168, 144, 0.45);
+  --border-heavy: #2a2621;
+  --bg-track: rgba(150, 111, 45, 0.08);
+  --shadow-card: 0 1px 2px rgba(42, 34, 22, 0.04), 0 4px 12px rgba(42, 34, 22, 0.03);
+  --shadow-card-hover: 0 2px 6px rgba(42, 34, 22, 0.06), 0 8px 20px rgba(42, 34, 22, 0.05);
+  --shadow-control: 0 1px 3px rgba(42, 34, 22, 0.10);
+
+  --pdf-page-shadow: 0 1px 2px rgba(55, 43, 25, .08), 0 5px 16px rgba(55, 43, 25, .07);
+  --selection-bg: rgba(150, 111, 45, 0.28);
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #0c1727;
+  --reader-desk: #09121e;
+  --citation-wash: rgba(235, 189, 104, .24);
+  --citation-line: rgba(235, 189, 104, .68);
+  --reflow-citation-bg: rgba(217, 124, 105, 0.30);
+  --reflow-citation-bg-quote: rgba(224, 130, 110, 0.34);
+  --reflow-citation-ring: rgba(232, 146, 128, 0.50);
+  --reflow-citation-line: #e89280;
+  --reflow-citation-ink: #fff7ef;
+  --bg-surface: #0f2038;
+  --bg-elevated: #142946;
+  --bg-paper-page: #19283e;
+  --bg-hover: #1a3357;
+
+  --text-primary: #ece6dc;
+  --text-secondary: #a6b4c7;
+  --text-muted: #7b8da6;
+
+  --accent-gold: #d8b86a;
+  --accent-gold-soft: rgba(216, 184, 106, 0.16);
+  --accent-vermilion: #d97c69;
+  --accent-vermilion-soft: rgba(217, 124, 105, 0.16);
+  --accent-slate: #93b3d6;
+  --accent-slate-soft: rgba(147, 179, 214, 0.16);
+  --accent-note: #7ab89b;
+  --accent-note-soft: rgba(122, 184, 155, 0.16);
+
+  --border-hairline: #233856;
+  --border-subtle: rgba(147, 179, 214, 0.16);
+  --border-heavy: #c9b995;
+  --bg-track: rgba(255, 255, 255, 0.05);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.22), 0 6px 16px rgba(0, 0, 0, 0.18);
+  --shadow-card-hover: 0 3px 8px rgba(0, 0, 0, 0.28), 0 10px 24px rgba(0, 0, 0, 0.24);
+  --shadow-control: 0 1px 3px rgba(0, 0, 0, 0.35);
+
+  --pdf-page-shadow: 0 1px 2px rgba(0, 0, 0, .24), 0 6px 20px rgba(0, 0, 0, .26);
+  --selection-bg: rgba(216, 184, 106, 0.34);
+}
+
+:root {
+  --font-serif: "Songti SC", "STSong", "SimSun", "Noto Serif SC", "Source Han Serif SC", "Baskerville", "Georgia", serif;
+  --font-term: "Georgia", "Times New Roman", serif;
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", monospace;
+}
+
+@keyframes scholium-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(158, 62, 45, 0.48);
+    background-color: rgba(158, 62, 45, 0.24);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(158, 62, 45, 0);
+    background-color: rgba(150, 111, 45, 0.16);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(158, 62, 45, 0);
+    background-color: transparent;
+  }
+}
+
+@keyframes reflow-citation-arrive {
+  0% {
+    box-shadow: 0 0 0 4px rgba(158, 62, 45, 0.36), inset 0 -2px 0 var(--reflow-citation-line);
+  }
+  100% {
+    box-shadow: 0 0 0 1px var(--reflow-citation-ring), inset 0 -2px 0 var(--reflow-citation-line);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reflow-prose mark[data-reflow-citation] {
+    animation: none !important;
+  }
+}
+
+
+.editorial-prose {
+  max-width: 68ch;
+  font: var(--guide-size,16px)/var(--guide-leading,1.85) var(--guide-font,var(--font-sans));
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+}
+.editorial-prose h1,
+.editorial-prose h2,
+.editorial-prose h3 {
+  font-family: var(--font-serif);
+  color: var(--text-primary);
+  letter-spacing: 0.01em;
+}
+.editorial-prose h1 {
+  font-size: 1.55em;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border-hairline);
+  padding-bottom: 0.5rem;
+  margin: 0 0 1.25rem 0;
+}
+.editorial-prose h2 {
+  font-size: 1.2em;
+  font-weight: 600;
+  margin: 1.75rem 0 0.75rem 0;
+}
+.editorial-prose h3 {
+  font-family: var(--font-serif);
+  color: var(--text-primary);
+  letter-spacing: 0.01em;
+}
+.editorial-prose p {
+  margin: var(--guide-gap, 14px) 0;
+}
+.editorial-prose blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 2px solid var(--accent-vermilion);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+}
+.editorial-prose ul,
+.editorial-prose ol {
+  margin: 0.6rem 0 0.9rem 1.25rem;
+  padding: 0;
+}
+
+/* ---------- reading palettes（亮色更亮，接近微信读书；暗色保留） ---------- */
+html[data-theme="paper"]{--bg-canvas:#fbf9f4;--bg-surface:#f3f0e8;--bg-elevated:#fffdf9;--bg-hover:#efeae0;
+ --text-primary:#1d1b18;--text-secondary:#6b6459;--text-muted:#928a7d;--border-hairline:#e4dece;--border-subtle:rgba(180,165,140,.35);
+ --border-heavy:#2a2621;--bg-track:rgba(150,111,45,.10);--citation-wash:rgba(232,180,70,.42);--selection-bg:rgba(150,111,45,.24);
+ --accent-gold:#8a6626;--accent-gold-soft:rgba(138,102,38,.12);--accent-vermilion:#9e3e2d;--accent-vermilion-soft:rgba(158,62,45,.12);
+ --accent-slate:#43566d;--accent-slate-soft:rgba(67,86,109,.12);--accent-note:#3d6352;--accent-note-soft:rgba(61,99,82,.12);
+ --em-fg:#9e3e2d;--ruby-fg:#2c5978;--ruby-rt:#5b788e}
+html[data-theme="white"]{--bg-canvas:#ffffff;--bg-surface:#f6f6f6;--bg-elevated:#ffffff;--bg-hover:#efefef;
+ --text-primary:#1a1a1a;--text-secondary:#5c5c5c;--text-muted:#8f8f8f;--border-hairline:#e8e8e8;--border-subtle:rgba(0,0,0,.10);
+ --border-heavy:#1a1a1a;--bg-track:rgba(0,0,0,.05);--citation-wash:rgba(232,180,70,.40);--selection-bg:rgba(150,111,45,.20);
+ --accent-gold:#8a6626;--accent-gold-soft:rgba(138,102,38,.10);--accent-vermilion:#9e3e2d;--accent-vermilion-soft:rgba(158,62,45,.10);
+ --accent-slate:#43566d;--accent-slate-soft:rgba(67,86,109,.10);--accent-note:#3d6352;--accent-note-soft:rgba(61,99,82,.10);
+ --em-fg:#9e3e2d;--ruby-fg:#2a5676;--ruby-rt:#5a778c}
+html[data-theme="sepia"]{--bg-canvas:#faf4e5;--bg-surface:#fdf8ec;--bg-elevated:#fffdf6;--bg-hover:#f4ebd8;
+ --text-primary:#2b2319;--text-secondary:#6e5f4b;--text-muted:#8f7e66;--border-hairline:#e6dbc3;--border-subtle:rgba(120,100,70,.26);
+ --border-heavy:#2b2319;--bg-track:rgba(150,111,45,.10);--citation-wash:rgba(232,180,70,.45);--selection-bg:rgba(180,140,60,.28);
+ --accent-gold:#8a6626;--accent-gold-soft:rgba(138,102,38,.12);--accent-vermilion:#9c4030;--accent-vermilion-soft:rgba(156,64,48,.12);
+ --accent-slate:#4a5a6c;--accent-slate-soft:rgba(74,90,108,.12);--accent-note:#47654f;--accent-note-soft:rgba(71,101,79,.12);
+ --em-fg:#9c4030;--ruby-fg:#2e5b72;--ruby-rt:#5e7c8a}
+html[data-theme="green"]{--bg-canvas:#e9f4ea;--bg-surface:#f2faf2;--bg-elevated:#f9fdf9;--bg-hover:#dcecdd;
+ --text-primary:#1f2b22;--text-secondary:#4f6655;--text-muted:#748a78;--border-hairline:#cfe2d1;--border-subtle:rgba(60,90,70,.22);
+ --border-heavy:#1f2b22;--bg-track:rgba(60,110,80,.10);--citation-wash:rgba(232,180,70,.45);--selection-bg:rgba(120,160,120,.32);
+ --accent-gold:#7f6a2c;--accent-gold-soft:rgba(127,106,44,.12);--accent-vermilion:#9a4a36;--accent-vermilion-soft:rgba(154,74,54,.12);
+ --accent-slate:#405a72;--accent-slate-soft:rgba(64,90,114,.12);--accent-note:#3a6650;--accent-note-soft:rgba(58,102,80,.12);
+ --em-fg:#94402d;--ruby-fg:#275a6e;--ruby-rt:#4f7784}
+html[data-theme="rose"]{--bg-canvas:#fdeeee;--bg-surface:#fff6f5;--bg-elevated:#fffbfb;--bg-hover:#f8e2e1;
+ --text-primary:#2e2220;--text-secondary:#6d5652;--text-muted:#917a75;--border-hairline:#f0d9d6;--border-subtle:rgba(120,80,75,.20);
+ --border-heavy:#2e2220;--bg-track:rgba(160,90,80,.09);--citation-wash:rgba(232,180,70,.42);--selection-bg:rgba(190,120,110,.24);
+ --accent-gold:#8a5f2c;--accent-gold-soft:rgba(138,95,44,.12);--accent-vermilion:#9e3e2d;--accent-vermilion-soft:rgba(158,62,45,.12);
+ --accent-slate:#4c5a70;--accent-slate-soft:rgba(76,90,112,.12);--accent-note:#44604f;--accent-note-soft:rgba(68,96,79,.12);
+ --em-fg:#9e3e2d;--ruby-fg:#335877;--ruby-rt:#637a91}
+html[data-theme="night"]{--bg-canvas:#000000;--bg-surface:#0e0e0e;--bg-elevated:#161616;--bg-hover:#212121;
+ --text-primary:#b8b8b8;--text-secondary:#8b8b8b;--text-muted:#6a6a6a;--border-hairline:#262626;--border-subtle:rgba(255,255,255,.12);
+ --border-heavy:#b8b8b8;--bg-track:rgba(255,255,255,.06);--citation-wash:rgba(200,160,70,.24);--selection-bg:rgba(200,160,70,.30);
+ --accent-gold:#c9a45f;--accent-gold-soft:rgba(201,164,95,.14);--accent-vermilion:#c97a68;--accent-vermilion-soft:rgba(201,122,104,.16);
+ --accent-slate:#8aa3bd;--accent-slate-soft:rgba(138,163,189,.16);--accent-note:#6f9c86;--accent-note-soft:rgba(111,156,134,.16);
+ --em-fg:#d8a962;--ruby-fg:#86b5d8;--ruby-rt:#6d91ad}
+html[data-theme="dark"]{--em-fg:#e4b970;--ruby-fg:#8dc0e6;--ruby-rt:#7aa2c2}
+html[data-theme="mist"]{--bg-canvas:#dce5ea;--bg-surface:#e8eff3;--bg-elevated:#f3f7f9;--bg-hover:#cfdce3;
+ --text-primary:#1e2a31;--text-secondary:#4f606a;--text-muted:#7a8a94;--border-hairline:#c3d0d8;--border-subtle:rgba(60,85,100,.22);
+ --border-heavy:#24313a;--bg-track:rgba(60,95,115,.10);--citation-wash:rgba(232,180,70,.42);--selection-bg:rgba(70,110,135,.26);
+ --accent-gold:#7d6234;--accent-gold-soft:rgba(125,98,52,.12);--accent-vermilion:#9e3e2d;--accent-vermilion-soft:rgba(158,62,45,.12);
+ --accent-slate:#3f5a70;--accent-slate-soft:rgba(63,90,112,.12);--accent-note:#3d6352;--accent-note-soft:rgba(61,99,82,.12);
+ --em-fg:#9e3e2d;--ruby-fg:#2c5978;--ruby-rt:#587487}
+html[data-theme="sand"]{--bg-canvas:#e8dfd0;--bg-surface:#f3ebdd;--bg-elevated:#faf4e8;--bg-hover:#ddd3c1;
+ --text-primary:#2c271f;--text-secondary:#665d4e;--text-muted:#8b806d;--border-hairline:#d5c8b2;--border-subtle:rgba(110,95,70,.24);
+ --border-heavy:#332c22;--bg-track:rgba(140,110,65,.10);--citation-wash:rgba(232,180,70,.45);--selection-bg:rgba(160,125,70,.28);
+ --accent-gold:#8a6626;--accent-gold-soft:rgba(138,102,38,.12);--accent-vermilion:#9c4030;--accent-vermilion-soft:rgba(156,64,48,.12);
+ --accent-slate:#4a5a6c;--accent-slate-soft:rgba(74,90,108,.12);--accent-note:#47654f;--accent-note-soft:rgba(71,101,79,.12);
+ --em-fg:#9c4030;--ruby-fg:#2e5b72;--ruby-rt:#5e7c8a}
+html[data-theme="dusk"]{--bg-canvas:#23272e;--bg-surface:#2b3038;--bg-elevated:#323842;--bg-hover:#3a414c;
+ --text-primary:#d7dce2;--text-secondary:#a3adb8;--text-muted:#7b8692;--border-hairline:#3c434e;--border-subtle:rgba(180,195,210,.16);
+ --border-heavy:#d7dce2;--bg-track:rgba(255,255,255,.06);--citation-wash:rgba(200,160,70,.26);--selection-bg:rgba(180,190,205,.30);
+ --accent-gold:#c9a45f;--accent-gold-soft:rgba(201,164,95,.14);--accent-vermilion:#c97a68;--accent-vermilion-soft:rgba(201,122,104,.16);
+ --accent-slate:#8aa3bd;--accent-slate-soft:rgba(138,163,189,.16);--accent-note:#6f9c86;--accent-note-soft:rgba(111,156,134,.16);
+ --em-fg:#d8a962;--ruby-fg:#86b5d8;--ruby-rt:#6d91ad}
+html[data-theme="umber"]{--bg-canvas:#2a2520;--bg-surface:#332d27;--bg-elevated:#3b342d;--bg-hover:#463e36;
+ --text-primary:#e6ddd1;--text-secondary:#b8a999;--text-muted:#8e8172;--border-hairline:#4a4037;--border-subtle:rgba(210,190,165,.16);
+ --border-heavy:#e6ddd1;--bg-track:rgba(255,255,255,.06);--citation-wash:rgba(205,165,85,.26);--selection-bg:rgba(200,175,130,.28);
+ --accent-gold:#c9a45f;--accent-gold-soft:rgba(201,164,95,.14);--accent-vermilion:#c97a68;--accent-vermilion-soft:rgba(201,122,104,.16);
+ --accent-slate:#93a4b5;--accent-slate-soft:rgba(147,164,181,.16);--accent-note:#7a9d85;--accent-note-soft:rgba(122,157,133,.16);
+ --em-fg:#d8a962;--ruby-fg:#86b5d8;--ruby-rt:#7b96ac}
+
+
+/* ============ Speculum-aligned stylesheet (tokens.css is prepended at build) ============ */
+:root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--bar-h:48px}
+html.android-native{--safe-top:0px;--safe-bottom:0px}
+*{box-sizing:border-box}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
+body{margin:0;background:var(--bg-canvas);color:var(--text-primary);font-family:var(--font-sans);
+  font-size:16px;line-height:1.85;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font-family:var(--font-sans);font-size:12px;color:var(--text-primary)}
+button{cursor:pointer;background:transparent;border:1px solid transparent;border-radius:6px;padding:.28rem .55rem;
+  color:var(--text-secondary);transition:background .12s,color .12s,border-color .12s;white-space:nowrap}
+button:hover{background:var(--bg-hover);color:var(--text-primary)}
+button.primary{background:var(--accent-gold);border-color:var(--accent-gold);color:#fff}
+button.primary:hover{filter:brightness(1.06);color:#fff}
+button.ghost{border-color:transparent}
+button.danger:hover{color:var(--accent-vermilion);background:var(--accent-vermilion-soft)}
+button[aria-pressed=true]{background:var(--accent-gold-soft);border-color:var(--accent-gold);color:var(--accent-gold)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,textarea,select{background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;
+  padding:.3rem .5rem;color:var(--text-primary);outline:none;font-size:12px}
+input:focus,textarea:focus,select:focus{border-color:var(--accent-gold)}
+textarea{font-family:var(--font-serif);font-size:14px;line-height:1.8}
+a{color:var(--accent-gold)}
+::selection{background:var(--selection-bg)}
+.hide{display:none!important}
+.muted{color:var(--text-muted)}
+.small{font-size:11px}
+.row{display:flex;gap:.5rem;align-items:center}
+.grow{flex:1;min-width:0}
+.wrap{flex-wrap:wrap}
+.font-editorial{font-family:var(--font-serif)}
+.font-index{font-family:var(--font-mono)}
+kbd{font-family:var(--font-mono);font-size:.85em;border:1px solid var(--border-hairline);border-radius:3px;padding:0 .3em;background:var(--bg-surface)}
+
+/* ---------- top bar ---------- */
+#bar{position:fixed;inset:0 0 auto 0;height:calc(var(--bar-h) + var(--safe-top));display:flex;align-items:center;gap:.35rem;
+  padding:var(--safe-top) .875rem 0;
+  background:var(--bg-canvas);
+  border-bottom:1px solid var(--border-hairline);font-size:12px;z-index:60;transition:transform .22s ease}
+#bar > *{flex-shrink:0}
+#bar .brand{flex:1 1 0;min-width:0;overflow:hidden}
+#bar .sp{flex:1 1 0}
+html.android-native #bar,html.android-native #searchbar,html.android-native #progbar{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--bg-canvas)!important}
+#bar.off{transform:translateY(-100%)}
+body.shelf-open #bar{display:none!important}
+#btn-shelf{font-size:17px;font-weight:500}
+.brand{display:flex;align-items:center;gap:.5rem;min-width:0;color:var(--text-secondary)}
+.brand b{font-family:var(--font-serif);font-weight:600;font-size:14px;color:var(--text-primary);
+  letter-spacing:.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:22vw}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent-gold);flex:none}
+.sp{flex:1}
+.icon{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;font-size:14px;line-height:1;padding:0;flex:none}
+.icon svg{display:block;flex:none}
+#bar select{max-width:11em;font-size:12px;padding:.18rem .35rem;border-radius:6px}
+.seg{display:inline-flex;border:1px solid var(--border-hairline);border-radius:6px;overflow:hidden;background:var(--bg-canvas)}
+.seg button{border:0;border-radius:0;padding:.22rem .55rem;font-size:12px;color:var(--text-secondary)}
+.seg button[aria-pressed=true]{background:var(--accent-gold);color:#fff}
+
+/* ---------- layout ---------- */
+#app{min-height:100%}
+#reader{display:block}
+#main{min-height:100vh;padding-top:calc(var(--bar-h) + var(--safe-top))}
+#stageWrap{max-width:44em;margin:0 auto;padding:1.25rem 1.25rem 7rem}
+body.wide #stageWrap{max-width:none}
+body.immersive #bar{transform:translateY(-100%)}
+body.immersive #main{padding-top:var(--safe-top)}
+body.immersive #progbar{transform:translateY(105%)}
+body.shelf-open #progbar{display:none!important}
+
+/* ---------- bookshelf ---------- */
+#shelf{max-width:1080px;margin:0 auto;padding:2rem 1.25rem 4rem}
+#shelf h1{font-family:var(--font-serif);font-size:1.55em;font-weight:600;letter-spacing:.01em;margin:.2rem 0 .35rem}
+#shelf .lede{color:var(--text-secondary);font-size:13px;line-height:1.8;margin:0 0 1.25rem;max-width:64ch}
+#drop{border:1px dashed var(--border-hairline);border-radius:6px;background:var(--bg-surface);color:var(--text-secondary);
+  padding:1.1rem 1rem;text-align:center;font-size:13px;display:flex;gap:.6rem;align-items:center;justify-content:center;flex-wrap:wrap}
+#drop.hot{border-color:var(--accent-gold);background:var(--accent-gold-soft);color:var(--text-primary)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:.875rem;margin-top:1.1rem}
+.card{background:var(--bg-elevated);border:1px solid var(--border-hairline);border-radius:6px;padding:.875rem 1rem;
+  display:flex;flex-direction:column;gap:.35rem;box-shadow:var(--shadow-card);transition:box-shadow .15s,border-color .15s}
+.card:hover{box-shadow:var(--shadow-card-hover);border-color:var(--border-subtle)}
+.card h3{margin:0;font-family:var(--font-serif);font-size:15px;font-weight:600;line-height:1.45}
+.card .meta{font-size:11px;color:var(--text-muted);letter-spacing:.01em}
+.card .pv{height:3px;border-radius:2px;background:var(--bg-track);overflow:hidden}
+.card .pv i{display:block;height:100%;background:var(--accent-gold)}
+.card .acts{display:flex;gap:.25rem;flex-wrap:wrap;margin-top:.3rem}
+.card .acts button{font-size:11px;padding:.22rem .5rem}
+
+/* ---------- editorial prose ---------- */
+.doc{max-width:44em;margin:0 auto;font-family:var(--font-serif);
+  font-size:var(--guide-size,17px);line-height:var(--guide-leading,1.88);
+  color:var(--text-primary);overflow-wrap:anywhere;text-align:justify;text-justify:inter-ideograph;
+  text-rendering:optimizeLegibility;transition:color .2s}
+.doc h1,.doc h2,.doc h3,.doc h4,.doc h5{font-family:var(--font-serif);font-weight:600;letter-spacing:.01em;
+  text-align:left;line-height:1.35;color:var(--text-primary)}
+.doc h1{font-size:1.65em;font-weight:700;letter-spacing:.02em;margin:2.6em 0 1.5em;padding-top:1.4em;
+  border-top:2px solid var(--border-hairline);border-bottom:1.5pt solid var(--accent-gold);padding-bottom:.8em;line-height:1.32}
+.doc h1:first-child{margin-top:0;padding-top:0;border-top:0}
+.doc h2{font-family:var(--font-sans);font-size:1.16em;font-weight:700;color:var(--accent-gold);
+  margin:1.9em 0 .85em;padding-left:.6em;border-left:3pt solid var(--accent-gold);line-height:1.4}
+.doc h3{font-family:var(--font-sans);font-size:1.02em;font-weight:700;color:var(--text-primary);margin:1.35em 0 .55em}
+.doc h4{font-size:.98em;margin:1.1em 0 .45em}
+.doc h5{font-size:.9em;margin:1em 0 .4em;color:var(--text-secondary)}
+.doc p{margin:0 0 .92em;text-indent:2em;text-align:justify;line-height:var(--guide-leading,1.88)}
+.doc p.noindent{text-indent:0}
+.doc blockquote{margin:.9em 0;padding:.7rem 1rem;border-left:3px solid var(--accent-gold);
+  background:var(--bg-surface);color:var(--text-secondary);border-radius:0 4px 4px 0}
+.doc blockquote p{margin:0 0 .55em;text-indent:2em}
+.doc blockquote p:last-child{margin-bottom:0}
+.doc ul,.doc ol{margin:.6rem 0 .9rem 1.25rem;padding:0}
+.doc li{margin:.35rem 0}
+.doc hr{border:0;border-top:1px solid var(--border-hairline);margin:2rem 0}
+.doc table{border-collapse:collapse;width:100%;font-family:var(--font-sans);font-size:13px;margin:1rem 0;
+  display:block;overflow-x:auto}
+.doc th,.doc td{border:1px solid var(--border-hairline);padding:.3rem .55rem;text-align:left;vertical-align:top}
+.doc th{background:var(--bg-surface);font-weight:600}
+.doc pre{background:var(--bg-surface);border:1px solid var(--border-hairline);border-radius:6px;padding:.7rem .9rem;
+  overflow:auto;font-size:13px;line-height:1.7}
+.doc code{font-family:var(--font-mono);font-size:.88em;background:var(--bg-surface);padding:.05em .3em;border-radius:3px}
+.doc em{font-style:normal;font-weight:600;letter-spacing:.01em;background:none;color:var(--em-fg);padding:0}
+.doc a{color:var(--accent-gold);text-decoration:underline;text-underline-offset:2px}
+.doc img{max-width:100%;border-radius:4px}
+
+/* ---------- 原文对照 ---------- */
+.orig{margin:-.35em 0 .95em;padding:.25em 0 .25em .8em;border-left:2px solid var(--border-hairline);
+  font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,var(--font-serif);
+  font-size:.86em;line-height:1.72;color:var(--text-secondary);text-indent:0;text-align:left;font-style:italic}
+.origcopy{display:inline-flex;align-items:center;margin-left:.45em;padding:0 .32rem;font-size:10px;line-height:1.45;
+  font-family:var(--font-sans);font-style:normal;color:var(--text-muted);background:var(--bg-elevated);
+  border:1px solid var(--border-hairline);border-radius:3px;cursor:pointer;vertical-align:.08em;white-space:nowrap}
+.origcopy:hover{color:var(--accent-gold);border-color:var(--accent-gold)}
+.orig.missing{font-family:var(--font-sans);font-size:.7em;color:var(--text-muted);font-style:normal;border-left-style:dashed}
+.orig .pgmark{font-style:normal}
+.orig em,.orig strong{font-style:italic}
+#biSeg{flex:none}
+
+/* paragraphs */
+.para{position:relative;margin:0}
+.para .ptext{display:block;text-indent:2em;text-align:justify;line-height:var(--guide-leading,1.88);margin:0 0 .92em}
+.para .ptext.blk-list,.para .ptext.blk-quote,.para .ptext.blk-code,.para .ptext.blk-html{text-indent:0}
+.para .ptext.blk-quote p{text-indent:2em;margin:0 0 .55em}
+.para .ptext.blk-list li{margin:.35em 0;line-height:var(--guide-leading,1.88)}
+.para.flash{animation:scholium-pulse 1.3s ease}
+.para .pnum{position:absolute;left:-2.9em;top:.5em;width:2.4em;text-align:right;font-family:var(--font-mono);
+  font-size:10.5px;color:var(--text-muted);opacity:.55;user-select:none;letter-spacing:0}
+.para:hover .pnum{opacity:1;color:var(--accent-gold)}
+body.nonums .para .pnum{display:none}
+
+/* footnotes / citations */
+.fnref{font-family:var(--font-mono);font-size:.68em;vertical-align:.55em;color:var(--accent-vermilion);
+  border:0;background:transparent;padding:0 .1em;cursor:pointer}
+.fnref:hover{text-decoration:underline;background:transparent}
+.fnbox{border-top:1px solid var(--border-hairline);margin-top:1.6em;padding-top:.55em;font-size:.84em;line-height:1.66;color:var(--text-secondary)}
+.fnbox .fnhd{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.3rem .4rem;margin:0 -.4rem .45rem;
+  border-radius:5px;font-family:var(--font-sans);font-size:12px;letter-spacing:.08em;color:var(--text-secondary);
+  cursor:pointer;user-select:none;transition:background .12s}
+.fnbox .fnhd:hover{background:var(--bg-hover);color:var(--text-primary)}
+.fnbox .fnfold{font-family:var(--font-mono);font-size:14px;line-height:1;color:var(--text-muted);pointer-events:none}
+.fnbox.collapsed .fnhd{margin-bottom:0}
+.fnbox.collapsed .fndl{display:none}
+.fnbox dt{font-family:var(--font-mono);font-size:11px;color:var(--accent-vermilion);float:left;margin-right:.45em}
+.fnbox dd{margin:0 0 .55em;padding-left:1.8em;line-height:1.75}
+.fn-orig{margin-top:.22em;padding-left:.65em;border-left:2px solid var(--border-hairline);
+  font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,var(--font-serif);
+  font-size:.92em;line-height:1.65;color:var(--text-muted);font-style:italic}
+.fn-orig-only{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,var(--font-serif);font-style:italic}
+#fnpop{position:fixed;z-index:120;max-width:min(420px,88vw);background:var(--bg-elevated);border:1px solid var(--border-hairline);
+  border-radius:6px;box-shadow:var(--shadow-card-hover);padding:.6rem .75rem;font-size:13px;line-height:1.75;display:none}
+#fnpop.on{display:block}
+#fnpop .fnh{font-family:var(--font-sans);font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between;gap:.6rem;margin-bottom:.25rem}
+#fnpop .fnh button{padding:0 .25rem;font-size:12px;line-height:1}
+.cite{font-family:var(--font-mono);font-size:.68em;vertical-align:.5em;color:var(--accent-vermilion);
+  border:1px solid var(--border-hairline);border-radius:3px;padding:0 .25em;margin:0 .1em;cursor:pointer;background:var(--bg-surface)}
+.cite:hover{background:var(--accent-vermilion-soft)}
+
+
+/* ---------- 译者笺注卡片（md 中的 > **[笺注 N · …]** 块） ---------- */
+.anncard{border:1px solid var(--border-hairline);border-left:3px solid var(--accent-slate);border-radius:0 6px 6px 0;
+  background:var(--bg-surface);padding:.55rem .85rem .7rem;margin:.55rem 0 1.1rem;font-family:var(--font-serif);
+  font-size:.92em;line-height:1.8;text-indent:0}
+.anncard.mounted{margin:.18rem 0 1.15rem}
+.anncard.mounted + .anncard.mounted{margin-top:.35rem}
+.anncard.flash{animation:scholium-pulse 1.3s ease}
+.anncard.collapsed{padding-bottom:.55rem}
+.anncard.collapsed .annsec{display:none}
+.annh{display:flex;flex-direction:column;gap:.32rem;margin:-.2rem -.35rem .45rem;padding:.25rem .35rem .35rem;
+  border-radius:4px;cursor:pointer;user-select:none;transition:background .12s;
+  border-bottom:1px dashed var(--border-hairline)}
+.annh:hover{background:var(--bg-hover)}
+.anncard.collapsed .annh{margin-bottom:-.2rem;padding-bottom:.25rem;border-bottom-color:transparent}
+.annh-top{display:flex;align-items:center;gap:.4rem;width:100%;font-family:var(--font-sans)}
+.annh-tags{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;flex:1;min-width:0}
+.annno{font-family:var(--font-mono);font-size:10px;letter-spacing:.02em;color:#fff;background:var(--accent-slate);
+  border-radius:3px;padding:.04rem .34rem;line-height:1.5;flex:none}
+.anntag{font-size:10px;line-height:1.5;color:var(--accent-slate);border:1px solid var(--accent-slate);border-radius:3px;padding:0 .28rem;opacity:.85;flex:none}
+.annfold{margin-left:auto;flex:none;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;
+  font-family:var(--font-mono);font-size:14px;line-height:1;color:var(--text-muted);pointer-events:none;
+  border-radius:4px}
+.anntitle{font-family:var(--font-sans);font-weight:700;font-size:.98em;line-height:1.45;letter-spacing:.015em;
+  color:var(--accent-slate);text-align:left}
+.annsec{margin:.5rem 0}
+.annlab{display:inline-block;font-family:var(--font-sans);font-size:9.5px;letter-spacing:.02em;color:var(--accent-slate);
+  border:1px solid var(--border-hairline);background:var(--bg-elevated);border-radius:3px;padding:0 .25rem;margin-bottom:.15rem;line-height:1.6}
+.anntext{font-size:.97em;line-height:1.82}
+.anntext p{margin:.2em 0;text-indent:0}
+.pgmark{font-family:var(--font-mono);font-size:.72em;color:var(--text-muted);background:var(--bg-surface);
+  border:1px solid var(--border-hairline);border-radius:3px;padding:0 .22em;margin:0 .12em;white-space:nowrap;vertical-align:.15em}
+a.jump{color:var(--accent-slate);text-decoration:none;border-bottom:1px dotted var(--accum,var(--accent-slate))}
+a.jump:hover{color:var(--accent-gold)}
+
+/* ---------- scholia ---------- */
+.mark{background:var(--citation-wash);border-radius:2px;padding:0 .06em}
+.mark.c-cinnabar{background:var(--accent-vermilion-soft)}
+.mark.c-indigo{background:var(--accent-slate-soft)}
+.mark.cur{outline:1px solid var(--accent-gold);outline-offset:1px}
+.gutter{display:flex;gap:.3rem;align-items:center;flex-wrap:wrap;padding:.15rem 0 .4rem;font-family:var(--font-sans);font-size:11px}
+.gchip{display:inline-flex;align-items:center;gap:.3rem;border:1px solid var(--border-hairline);border-radius:3px;padding:.1rem .4rem;
+  color:var(--text-secondary);background:var(--bg-elevated);cursor:pointer;font-size:11px}
+.gchip:hover{background:var(--bg-hover);color:var(--text-primary);border-color:var(--border-subtle)}
+.gchip .sw{width:6px;height:6px;border-radius:50%;background:var(--accent-gold)}
+.gchip[data-color=cinnabar] .sw{background:var(--accent-vermilion)}
+.gchip[data-color=indigo] .sw{background:var(--accent-slate)}
+.schol{border-left:2px solid var(--accent-gold);background:var(--bg-surface);border-radius:0 4px 4px 0;margin:.25rem 0 .5rem;
+  padding:.45rem .75rem .5rem;font-family:var(--font-serif);font-size:13.5px;line-height:1.78}
+.schol[data-color=cinnabar]{border-left-color:var(--accent-vermilion)}
+.schol[data-color=indigo]{border-left-color:var(--accent-slate)}
+.schol .sh{display:flex;gap:.45rem;align-items:center;font-family:var(--font-sans);font-size:10.5px;color:var(--text-muted);margin-bottom:.2rem}
+.schol .q{color:var(--text-secondary);font-size:12.5px;border-left:2px solid var(--border-hairline);padding-left:.5em;margin:0 0 .35rem;font-family:var(--font-sans);line-height:1.7}
+.schol .body p{margin:.2em 0;text-indent:0}
+.schol .acts{display:flex;gap:.15rem;margin-top:.25rem}
+.schol .acts button{font-size:11px;padding:.12rem .4rem}
+.schol.collapsed .body,.schol.collapsed .acts,.schol.collapsed .q{display:none}
+.badge{font-family:var(--font-sans);font-size:10px;border:1px solid var(--border-hairline);border-radius:3px;padding:0 .3em;
+  color:var(--text-muted);letter-spacing:.02em;line-height:1.5}
+.badge.evi{border-color:var(--accent-note);color:var(--accent-note)}
+.badge.note{border-color:var(--accent-slate);color:var(--accent-slate)}
+.chip-idx{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;border-radius:3px;
+  background:var(--accent-gold-soft);color:var(--accent-gold);font-family:var(--font-mono);font-size:10px;margin-right:.2em}
+
+.theme-grid{display:flex;flex-wrap:wrap;gap:.5rem}
+.theme-sw{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--border-hairline);border-radius:6px;padding:.3rem .55rem;font-size:12px;color:var(--text-secondary);cursor:pointer;background:transparent}
+.theme-sw i{width:14px;height:14px;border-radius:50%;border:1px solid var(--border-hairline);display:inline-block}
+.theme-sw[aria-pressed=true]{border-color:var(--accent-gold);color:var(--accent-gold);background:var(--accent-gold-soft)}
+
+/* ---------- selection toolbar ---------- */
+#seltool{position:absolute;z-index:90;display:none;gap:.1rem;background:var(--bg-elevated);border:1px solid var(--border-hairline);
+  border-radius:6px;padding:.25rem;box-shadow:var(--shadow-card-hover);font-family:var(--font-sans)}
+#seltool.on{display:flex}
+#seltool button{border:0;background:transparent;color:var(--text-secondary);padding:.28rem .5rem;border-radius:4px;font-size:12px}
+#seltool button:hover{background:var(--bg-hover);color:var(--text-primary)}
+#seltool .sep{width:1px;background:var(--border-hairline);margin:.25rem .15rem}
+#seltool .sw{width:13px;height:13px;border-radius:50%;display:inline-block;border:1px solid var(--border-hairline)}
+
+/* ---------- parallel versions ---------- */
+.pv-toggle{font-family:var(--font-sans);font-size:11px;color:var(--text-muted);border:0;background:transparent;padding:.06rem 0;
+  display:inline-flex;gap:.3rem;align-items:center}
+.pv-toggle:hover{color:var(--accent-gold);background:transparent}
+.pv-row{display:grid;gap:.4rem;margin:.2rem 0 .5rem}
+.pv-card{border:1px solid var(--border-hairline);border-radius:4px;background:var(--bg-elevated);padding:.45rem .65rem;
+  font-size:13.5px;line-height:1.78;font-family:var(--font-serif)}
+.pv-card .vh{font-family:var(--font-sans);font-size:10.5px;color:var(--text-muted);margin-bottom:.15rem;display:flex;gap:.4rem;align-items:center}
+.pv-card .vh b{color:var(--accent-gold);font-weight:600}
+.pv-card p{margin:.15em 0;text-indent:0}
+.pv-unaligned{font-family:var(--font-sans);font-size:11px;color:var(--text-muted);font-style:italic}
+
+/* ---------- side nav (toc) & scrim ---------- */
+#scrim{position:fixed;inset:0;z-index:48;background:rgba(15,12,8,.28);opacity:0;pointer-events:none;transition:opacity .18s ease}
+body.side-open #scrim,body.drawer-open #scrim{opacity:1;pointer-events:auto}
+#side{position:fixed;top:calc(var(--bar-h) + var(--safe-top));bottom:0;left:0;width:min(300px,86vw);background:var(--bg-surface);
+  border-right:1px solid var(--border-hairline);z-index:58;display:flex;flex-direction:column;
+  transform:translateX(-102%);transition:transform .2s ease}
+#side.on{transform:none;box-shadow:var(--shadow-card-hover)}
+#side .sh{display:flex;align-items:center;gap:.4rem;padding:.55rem .75rem;border-bottom:1px solid var(--border-hairline);
+  font-size:11px;letter-spacing:.12em;color:var(--text-muted)}
+#side .db{flex:1;overflow:auto;padding:.5rem .75rem calc(6.8rem + var(--safe-bottom))}
+#side .sh button{margin-left:auto;padding:.1rem .3rem;font-size:12px}
+ol.toc{list-style:none;margin:0;padding-left:.75rem}
+ol.toc li>a{display:block;padding:.18rem .35rem;color:var(--text-secondary);text-decoration:none;font-size:12.5px;
+  line-height:1.6;border-left:2px solid transparent}
+ol.toc li>a:hover{color:var(--text-primary);background:var(--bg-hover)}
+ol.toc li.cur>a{color:var(--accent-gold);border-left-color:var(--accent-gold)}
+
+/* ---------- right drawer (notes) ---------- */
+.drawer{position:fixed;top:calc(var(--bar-h) + var(--safe-top));bottom:0;right:0;width:min(400px,100vw);background:var(--bg-surface);
+  border-left:1px solid var(--border-hairline);z-index:70;transform:translateX(102%);transition:transform .22s ease;
+  display:flex;flex-direction:column;font-family:var(--font-sans)}
+.drawer.on{transform:none;box-shadow:var(--shadow-card-hover)}
+.drawer .dh{display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem;border-bottom:1px solid var(--border-hairline);
+  font-size:11px;letter-spacing:.12em;color:var(--text-muted)}
+.drawer .dh b{color:var(--text-primary);font-weight:600}
+.drawer .db{flex:1;overflow:auto;padding:.6rem .75rem calc(5.5rem + var(--safe-bottom))}
+.tabs{display:flex;gap:.15rem;padding:.35rem .5rem .3rem;border-bottom:1px solid var(--border-hairline)}
+.tabs button{flex:1;font-size:11px;border:0;padding:.25rem .2rem;border-radius:4px;color:var(--text-muted)}
+.tabs button[aria-selected=true]{background:var(--bg-elevated);color:var(--text-primary);font-weight:600}
+.note-item{border:1px solid var(--border-hairline);border-radius:4px;padding:.45rem .6rem;margin:.35rem 0;
+  background:var(--bg-elevated);font-size:12px;line-height:1.7;cursor:pointer}
+.note-item:hover{box-shadow:var(--shadow-card)}
+.note-item .nh{display:flex;gap:.4rem;align-items:center;color:var(--text-muted);font-size:10.5px;margin-bottom:.15rem;font-family:var(--font-mono)}
+.note-item blockquote{margin:.2rem 0;padding-left:.5em;border-left:2px solid var(--border-hairline);color:var(--text-secondary);font-size:11.5px}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(20,16,10,.4);padding:1rem;font-family:var(--font-sans)}
+.modal.on{display:flex}
+.modal .card2{background:var(--bg-elevated);border:1px solid var(--border-hairline);border-radius:6px;width:min(540px,96vw);
+  max-height:88vh;overflow:auto;padding:1.1rem 1.15rem;box-shadow:var(--shadow-card-hover)}
+.modal h3{margin:.05rem 0 .7rem;font-family:var(--font-serif);font-size:15px;font-weight:600}
+.field{display:flex;flex-direction:column;gap:.3rem;margin:.55rem 0;font-size:11px;color:var(--text-muted)}
+.modal .foot{display:flex;justify-content:flex-end;gap:.35rem;margin-top:.9rem}
+#ed-text{width:100%;min-height:88px;resize:vertical}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:calc(4.6rem + var(--safe-bottom));
+  transform:translateX(-50%) translateY(12px);background:var(--border-heavy);
+  color:var(--bg-canvas);padding:.42rem .9rem;border-radius:999px;font-family:var(--font-sans);font-size:12px;z-index:130;
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,transform .18s ease,visibility .18s ease;
+  max-width:86vw;text-align:center;box-shadow:var(--shadow-card-hover)}
+#toast.on{opacity:.95;visibility:visible;transform:translateX(-50%) translateY(0)}
+body.immersive #toast,body.shelf-open #toast{bottom:calc(1.5rem + var(--safe-bottom))}
+
+/* ---------- 底部微信读书风格进度条 ---------- */
+#progbar{position:fixed;inset:auto 0 0 0;z-index:56;display:flex;align-items:center;gap:.45rem;
+  padding:.55rem .875rem calc(.7rem + var(--safe-bottom));
+  background:var(--bg-canvas);
+  border-top:1px solid var(--border-hairline);font-family:var(--font-sans);
+  transition:transform .22s ease}
+#progbar button{padding:.25rem .45rem;font-size:11.5px;color:var(--text-secondary);flex:none}
+.prog-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:.2rem}
+.prog-meta{display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-size:11px;color:var(--text-muted);line-height:1.2}
+.prog-chap{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.prog-pct{font-family:var(--font-mono);flex:none;color:var(--accent-gold)}
+#prog-range{-webkit-appearance:none;appearance:none;width:100%;height:18px;background:transparent;border:0;padding:0;margin:0;cursor:pointer}
+#prog-range::-webkit-slider-runnable-track{height:3px;border-radius:999px;
+  background:linear-gradient(to right,var(--accent-gold) 0%,var(--accent-gold) var(--pct,0%),var(--border-hairline) var(--pct,0%),var(--border-hairline) 100%)}
+#prog-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;
+  background:var(--bg-elevated);border:2px solid var(--accent-gold);margin-top:-5.5px;box-shadow:var(--shadow-control)}
+#prog-range::-moz-range-track{height:3px;border-radius:999px;background:var(--border-hairline)}
+#prog-range::-moz-range-progress{height:3px;border-radius:999px;background:var(--accent-gold)}
+#prog-range::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--bg-elevated);border:2px solid var(--accent-gold)}
+
+/* ---------- search (悬浮) ---------- */
+#searchbar{position:fixed;top:calc(var(--bar-h) + 6px + var(--safe-top));left:50%;transform:translateX(-50%);
+  width:min(560px,calc(100vw - 1.5rem));z-index:85;display:none;gap:.35rem;align-items:center;
+  padding:.42rem .55rem;background:var(--bg-elevated);
+  border:1px solid var(--border-hairline);border-radius:10px;
+  box-shadow:var(--shadow-card-hover);font-family:var(--font-sans)}
+#searchbar.on{display:flex}
+body.immersive #searchbar{top:calc(12px + var(--safe-top))}
+#searchbar input{flex:1;min-width:0}
+#searchCount{font-family:var(--font-mono);font-size:11px;color:var(--text-muted);white-space:nowrap}
+mark.hit{background:var(--citation-wash);color:inherit;border-radius:2px}
+mark.hit.cur{outline:1px solid var(--accent-vermilion)}
+
+/* ---------- mobile menu ---------- */
+.only-m{display:none}
+#moremenu{position:fixed;right:.5rem;top:calc(var(--bar-h) + 4px + var(--safe-top));z-index:95;background:var(--bg-elevated);
+  border:1px solid var(--border-hairline);border-radius:6px;box-shadow:var(--shadow-card-hover);padding:.25rem;display:none;
+  flex-direction:column;min-width:170px;font-family:var(--font-sans)}
+#moremenu.on{display:flex}
+#moremenu button{border:0;text-align:left;padding:.5rem .6rem;border-radius:4px;font-size:13px;color:var(--text-secondary)}
+#moremenu button:hover{background:var(--bg-hover);color:var(--text-primary)}
+
+/* ---------- responsive ---------- */
+@media (max-width:780px){
+  :root{--bar-h:44px}
+  .only-m{display:inline-flex}
+  #bar{height:calc(var(--bar-h) + var(--safe-top));padding:var(--safe-top) .35rem 0;gap:.15rem}
+  #bar .brand{flex:0 1 auto;min-width:0}
+  #bar .brand b{max-width:26vw;font-size:13px}
+  #biSeg button{padding:.18rem .38rem;font-size:11px}
+  #btn-search,#btn-notes,#btn-settings{display:none!important}
+  #btn-immersive{display:inline-flex!important}
+  #bar .brand b{max-width:18vw;font-size:12px}
+  #searchbar{top:calc(var(--bar-h) + 6px + var(--safe-top));width:calc(100vw - 1rem)}
+  #side,#drawer{top:calc(var(--bar-h) + var(--safe-top))}
+  #main{padding-top:calc(var(--bar-h) + var(--safe-top))}
+  #stageWrap{padding:.9rem .9rem calc(5.8rem + var(--safe-bottom))}
+  .doc{font-size:var(--guide-size,16px)}
+  input,select,textarea{font-size:16px}
+  button{min-height:34px}
+  .icon{width:38px;height:38px}
+  .para .pnum{left:auto;right:0;top:-.7em;width:auto;opacity:.45}
+  .doc table{white-space:nowrap}
+  #seltool{position:fixed!important;left:50%!important;top:auto!important;bottom:calc(.85rem + var(--safe-bottom))!important;
+    transform:translateX(-50%);max-width:94vw;padding:.35rem}
+  #seltool button{padding:.45rem .6rem;font-size:13px}
+  #fnpop{max-width:calc(100vw - 1rem)}
+  .modal{padding:.6rem}
+  .cards{grid-template-columns:1fr}
+  #shelf{padding:1.1rem .9rem 3rem}
+}
+@media print{#bar,#progbar,#side,.drawer,#seltool,#toast{display:none!important}#main{padding:0}#stageWrap{max-width:none;padding:0}}
+
+/* ---------- 原文对照折叠按钮 ---------- */
+.origbtn{display:inline-flex;align-items:center;gap:.2rem;font-family:var(--font-sans);font-size:10px;line-height:1.35;
+  border:1px solid var(--border-hairline);border-radius:999px;padding:0 .36rem;margin:-.5em 0 .45em;
+  color:var(--text-muted);background:var(--bg-surface);cursor:pointer}
+.origbtn:hover{color:var(--accent-gold);border-color:var(--accent-gold)}
+.origbtn[aria-expanded=true]{color:var(--accent-gold);border-color:var(--accent-gold);background:var(--accent-gold-soft)}
+.origbtn.missing{font-style:italic;opacity:.6;cursor:default}
+
+/* ---------- 划线操作条 ---------- */
+#hlbar{position:absolute;z-index:95;display:none;gap:.15rem;align-items:center;background:var(--bg-elevated);
+  border:1px solid var(--border-hairline);border-radius:8px;padding:.2rem .25rem;box-shadow:var(--shadow-card-hover);
+  font-family:var(--font-sans)}
+#hlbar.on{display:flex}
+#hlbar button{border:0;background:transparent;color:var(--text-secondary);padding:.3rem .5rem;border-radius:5px;font-size:12px}
+#hlbar button:hover{background:var(--bg-hover);color:var(--text-primary)}
+#hlbar .sep{width:1px;height:16px;background:var(--border-hairline);margin:0 .15rem}
+#hlbar .sw{width:13px;height:13px;border-radius:50%;display:inline-block;border:1px solid var(--border-hairline)}
+.gchip.bare{font-size:11px;color:var(--text-muted)}
+
+/* ---------- 行内原文对照（ruby）：译文在上、原文小字在下 ---------- */
+ruby.ryan{ruby-position:under;ruby-align:center;ruby-overhang:none;
+  margin:0 .06em;line-height:1.55;vertical-align:baseline;color:var(--ruby-fg)}
+ruby.ryan rb{font-weight:500;letter-spacing:inherit;color:var(--ruby-fg)}
+ruby.ryan rt{font-family:var(--font-serif);font-size:.56em;line-height:1.15;letter-spacing:0;
+  color:var(--ruby-rt);font-style:italic;font-weight:400;
+  transform:translateY(-.08em)}
+/* 关闭原文宽度适配：保留原文在下方显示，但译文按自身宽度排布、不被长原文撑开间距 */
+body.norubyfit ruby.ryan{display:inline-flex;flex-direction:column;align-items:center;position:relative;
+  margin:0;line-height:1.55;vertical-align:baseline}
+body.norubyfit ruby.ryan rb{display:inline}
+body.norubyfit ruby.ryan rt{display:block;position:absolute;top:100%;left:50%;transform:translate(-50%,-0.22em);
+  white-space:nowrap;pointer-events:none}
+/* 关闭行内原文注释：彻底退回普通行内流，不再由 rt 撑宽译文宽度 */
+body.noruby ruby.ryan{display:inline!important;position:static;margin:0;line-height:inherit;color:var(--ruby-fg)}
+body.noruby ruby.ryan rb{display:inline;color:var(--ruby-fg)}
+body.noruby ruby.ryan rt{display:none!important}
+</style>
+</head>
+<body>
+<header id="bar">
+  <button class="icon ghost" id="btn-shelf" title="返回书架" aria-label="返回书架"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
+  <button class="icon ghost" id="btn-toc" title="目录" aria-label="目录"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+  <span class="brand"><span class="dot"></span><b id="bookTitle">书架</b></span>
+  <span class="sp"></span>
+  <div class="seg hide" id="biSeg" title="原文对照">
+    <button data-bi="trans">译文</button><button data-bi="both" aria-pressed="true">对照</button><button data-bi="orig">原文</button>
+  </div>
+  <button class="icon ghost" id="btn-search" title="搜索 (/)">⌕</button>
+  <button class="icon ghost" id="btn-notes" title="笔记">✎</button>
+  <button class="icon ghost" id="btn-immersive" title="沉浸模式 (F8)">◱</button>
+  <button class="icon ghost" id="btn-settings" title="阅读设置">Aa</button>
+  <button class="icon ghost only-m" id="btn-more" title="更多">⋯</button>
+</header>
+<div id="moremenu">
+  <button data-act="search">搜索</button>
+  <button data-act="notes">笔记</button>
+  <button data-act="immersive">沉浸模式</button>
+  <button data-act="settings">阅读设置</button>
+  <button data-act="exportmd">导出带笔记 md</button>
+  <button data-act="shelf">返回书架</button>
+</div>
+
+<!-- 书架 -->
+<section id="shelf">
+  <h1>镜阅</h1>
+  <p class="lede">把 Markdown 扔进来，本地离线阅读：段下夹批、原文对照、脚注回跳、阅读位置与进度。全部数据存在你本机浏览器里，不上传、不需联网。</p>
+  <div id="drop">把 .md / .markdown / .txt 拖到这里，或
+    <button class="primary" id="btn-pick">选择文件</button>
+    <button id="btn-sample">载入示例（中德对照）</button>
+    <button id="btn-restore-backup" title="从备份文件恢复书架与笔记">恢复备份</button>
+  </div>
+  <div class="cards" id="shelfGrid"></div>
+</section>
+
+<!-- 阅读器 -->
+<div id="reader" class="hide">
+  <div id="main">
+    <div id="stageWrap">
+      <div id="searchbar">
+        <input id="searchInput" placeholder="搜索全书…（Enter 下一个，Shift+Enter 上一个）">
+        <span class="small muted" id="searchCount"></span>
+        <button class="ghost icon" id="searchPrev" title="上一个">↑</button>
+        <button class="ghost icon" id="searchNext" title="下一个">↓</button>
+        <button class="ghost icon" id="searchClose" title="关闭搜索">✕</button>
+      </div>
+      <div id="stage"></div>
+    </div>
+  </div>
+  <aside id="side">
+    <div class="sh"><span>目录</span><button class="ghost" id="side-close" title="关闭">✕</button></div>
+    <div class="db" id="tocBox"></div>
+  </aside>
+</div>
+
+<!-- 右侧抽屉：笔记 -->
+<aside class="drawer" id="drawer">
+  <div class="dh"><b>笔记</b><span class="grow"></span><button class="ghost" id="drawer-close">✕</button></div>
+  <div class="tabs"><button data-tab="notes" aria-selected="true">全书笔记</button></div>
+  <div class="db">
+    <div class="row" style="margin-bottom:.6rem">
+      <input id="noteFilter" class="grow" placeholder="筛选…">
+      <button class="ghost small" id="btn-export-notes" title="只导出夹批清单">清单</button>
+      <button class="ghost small" id="btn-export-md" title="把夹批写入正文，导出 Markdown">导出 md</button>
+    </div>
+    <div id="notesBox"></div>
+  </div>
+</aside>
+
+<!-- 划词工具条 -->
+<div id="seltool">
+  <button data-color="amber" title="划线（暖金）"><span class="sw" style="background:#c9a227"></span></button>
+  <button data-color="cinnabar" title="划线（朱砂）"><span class="sw" style="background:#b23a26"></span></button>
+  <button data-color="indigo" title="划线（黛青）"><span class="sw" style="background:#2f5d7c"></span></button>
+  <span class="sep"></span>
+  <button id="tool-note">写想法</button>
+  <button id="tool-copy">复制</button>
+  <button id="tool-para">段落夹批</button>
+</div>
+<div id="hlbar">
+  <button id="hl-note">写想法</button>
+  <span class="sep"></span>
+  <button data-hlcolor="amber" title="暖金"><span class="sw" style="background:#c9a227"></span></button>
+  <button data-hlcolor="cinnabar" title="朱砂"><span class="sw" style="background:#b23a26"></span></button>
+  <button data-hlcolor="indigo" title="黛青"><span class="sw" style="background:#2f5d7c"></span></button>
+  <span class="sep"></span>
+  <button id="hl-copy">复制</button>
+  <button id="hl-del" class="danger">撤销划线</button>
+</div>
+
+<!-- 夹批编辑 -->
+<div class="modal" id="editor">
+  <div class="card2">
+    <h3 id="ed-title">新建夹批</h3>
+    <div id="ed-quote" class="small muted" style="margin-bottom:.5rem"></div>
+    <div class="row wrap" style="margin:.5rem 0">
+      <div class="seg" id="ed-kinds">
+        <button data-kind="想法" aria-pressed="true">想法</button><button data-kind="夹批">夹批</button>
+        <button data-kind="疑问">疑问</button><button data-kind="假说">假说</button><button data-kind="反例">反例</button>
+      </div>
+      <div class="seg" id="ed-colors">
+        <button data-color="amber" aria-pressed="true" title="暖金"><span class="sw" style="background:#c9a227"></span></button>
+        <button data-color="cinnabar" title="朱砂"><span class="sw" style="background:#b23a26"></span></button>
+        <button data-color="indigo" title="黛青"><span class="sw" style="background:#2f5d7c"></span></button>
+      </div>
+    </div>
+    <textarea id="ed-text" placeholder="写下你的夹批…（Enter 换行；Esc 关闭）"></textarea>
+    <div class="foot"><button id="ed-cancel">取消</button><button class="primary" id="ed-save">保存</button></div>
+  </div>
+</div>
+
+<!-- 阅读设置 -->
+<div class="modal" id="settings">
+  <div class="card2">
+    <h3>阅读设置</h3>
+    <div class="field"><span>底色</span>
+      <div class="theme-grid" id="set-theme">
+        <button class="theme-sw" data-theme="paper" aria-pressed="true"><i style="background:#fbf9f4"></i>纸感</button>
+        <button class="theme-sw" data-theme="white"><i style="background:#ffffff"></i>素白</button>
+        <button class="theme-sw" data-theme="sepia"><i style="background:#faf4e5"></i>米黄</button>
+        <button class="theme-sw" data-theme="green"><i style="background:#e9f4ea"></i>护眼绿</button>
+        <button class="theme-sw" data-theme="rose"><i style="background:#fdeeee"></i>浅粉</button>
+        <button class="theme-sw" data-theme="mist"><i style="background:#dce5ea"></i>雾蓝</button>
+        <button class="theme-sw" data-theme="sand"><i style="background:#e8dfd0"></i>蕊黄</button>
+        <button class="theme-sw" data-theme="dusk"><i style="background:#23272e"></i>暮灰</button>
+        <button class="theme-sw" data-theme="umber"><i style="background:#2a2520"></i>暖褐</button>
+        <button class="theme-sw" data-theme="dark"><i style="background:#0c1727"></i>夜间</button>
+        <button class="theme-sw" data-theme="night"><i style="background:#000000"></i>纯黑</button>
+      </div>
+    </div>
+    <div class="field"><span>字号</span>
+      <div class="row"><button id="fsMinus">A−</button><b id="fsVal">17</b><button id="fsPlus">A+</button></div>
+    </div>
+    <div class="field"><span>行距</span>
+      <div class="seg" id="set-lh">
+        <button data-lh="1.7">紧</button><button data-lh="1.85" aria-pressed="true">中</button><button data-lh="2.1">松</button>
+      </div>
+    </div>
+    <div class="field"><span>版心</span>
+      <div class="seg" id="set-wrap">
+        <button data-wrap="68" aria-pressed="true">68 字符</button><button data-wrap="full">通栏</button>
+      </div>
+    </div>
+    <div class="field"><span>显示</span>
+      <div class="row wrap">
+        <button id="set-ruby" aria-pressed="true">行内原文注释</button>
+        <button id="set-ruby-fit" aria-pressed="true">行内原文宽度适配</button>
+        <button id="set-nums">段落编号</button>
+      </div>
+    </div>
+    <div class="foot"><button class="primary" id="settings-close">完成</button></div>
+  </div>
+</div>
+
+<!-- 底部阅读进度条（微信读书风） -->
+<div id="progbar" aria-label="阅读进度">
+  <button class="ghost small" id="prog-prev" title="上一章">上一章</button>
+  <div class="prog-mid">
+    <div class="prog-meta"><span id="prog-chap" class="prog-chap"></span><span id="prog-pct" class="prog-pct">0%</span></div>
+    <input type="range" id="prog-range" min="0" max="1000" value="0" step="1" aria-label="拖动跳转进度">
+  </div>
+  <button class="ghost small" id="prog-next" title="下一章">下一章</button>
+</div>
+<div id="fnpop"></div>
+<div id="scrim"></div>
+<div id="toast"></div>
+<script>window.SAMPLE_MD="---\nschema: sbm/v1\nid: kapital-1867-sample-sbm\ntitle: 资本论 · 第一卷（1867 汉堡初版 · SBM v1 示范样例）\nsubtitle: Das Kapital · Kritik der politischen Ökonomie · Erster Band · Hamburg 1867（序言与第一章第1节节选）\nauthor: 卡尔·马克思 (Karl Marx)\nlang: zh-Hans\nsource_lang: de\nedition: Hamburg 1867 · MEGA II/5 (Dietz Verlag Berlin 1983)\ntranslation: independent\nbilingual: true\n---\n\n# 资本论 · 第一卷（1867 汉堡初版 · SBM v1 示范样例） {#top}\n\n## 凡例 {#front-note}\n\n本样例严格遵循 `SBM v1`（`docs/MD-SPEC.md`）规范重构，节选 1867 年汉堡初版《资本论》第一卷序言全篇与第一章第 1 节《商品》开篇核心论证（篇幅约 8–10 页），作为全书调整前的体例示范：\n\n1. **三段式双语对齐（§7.1 方案 A）**：正文按 `<!-- role: original -->` → `<!-- role: translation -->` → `<!-- role: scholia -->` 分区，原文与译文共用精确段落 ID（如 `{#c00p001}`、`{#c01s1p001}`），供阅读器实现零误差逐段「译文 / 对照 / 原文」切换。\n2. **行内原文对照（§7.4 ruby）**：正文与笺注中所有德汉混合术语、黑格尔英德参照、拉丁/法/意文警句，一律改写为 `{{译文|原文}}` 规范格式（如 `{{科学必须从何开始？|Womit muß der Anfang der Wissenschaft gemacht werden?}}`、`{{纯有|reines Sein / pure being}}`、`{{价值形式|Werthform}}`），由阅读器渲染为译文在上、原文小字居中挂在下方的 `<ruby class=\"ryan\">` 排版。\n3. **节制强调**：取消原版中大量细碎的常规强调（如年份、国名、普通术语复现、ruby 内部多余的星号），仅在全句论证真正需要重读对比的关键核心处（例如「如何满足」「共同的社会实体」「这些规律本身」「第三者」等）保留少量克制的斜体强调，使版面清朗耐读。\n4. **脚注规范化（§4）**：统一采用标准脚注引用 + 文末定义（如 `[^v1]`、`[^c1n1]`），将原 MEGA² OCR 扫描件中混排进正文的初版页底脚注彻底剥离归位，杜绝裸数字引号。\n5. **页码校正、笺注与书末检索（§3、§5）**：校正原 OCR 乱码页码，正文纯数字页码以 `[S. 2]`、`[S. 3]` 等形式标出；笺注固定三节规范标签（概念/黑格尔参照、句法与词源、批判意涵）；核心术语对照表与笺注总目统一置于全书末尾。\n\n### 目录 {#toc}\n\n- [凡例](#front-note)\n- [序言](#c00-vorwort)\n- [第一册 资本的生产过程](#c01-book)\n  - [第一章 商品和货币](#c01)\n    - [1. 商品（开篇：商品的二因素与价值实体）](#c01s1)\n- [哲学与句法笺注（1–7）](#ann-1)\n- [附录：术语对照与笺注总目](#appendix)\n  - [核心术语对照表](#glossary)\n  - [笺注总目](#ann-index)\n\n---\n\n<!-- role: original -->\n\n## Vorwort {#c00-vorwort}\n\nDas Werk, dessen ersten Band ich dem Publikum übergebe, bildet die Fortsetzung meiner 1859 veröffentlichten Schrift: „Zur Kritik der politischen Oekonomie“. Die lange Pause zwischen Anfang und Fortsetzung ist einer langjährigen Krankheit geschuldet, die meine Arbeit wieder und wieder unterbrach. {#c00p001}\n\nDer Inhalt jener früheren Schrift ist resümirt im ersten Kapitel dieses Bandes. Es geschah dieß nicht nur des Zusammenhangs und der Vollständigkeit wegen. Die Darstellung ist verbessert. Soweit es der Sachverhalt irgendwie erlaubte, sind viele früher nur angedeutete Punkte hier weiter entwickelt, während umgekehrt dort ausführlich Entwickeltes hier nur angedeutet wird. Die Abschnitte über die Geschichte der Werth- und Geldtheorie fallen jetzt natürlich ganz weg. Jedoch findet der Leser der früheren Schrift in den Noten zum ersten Kapitel neue Quellen zur Geschichte jener Theorie eröffnet. {#c00p002}\n\nAller Anfang ist schwer, gilt in jeder Wissenschaft. Das Verständniß des ersten Kapitels, namentlich des Abschnitts, der die Analyse der Waare enthält, wird daher die meiste Schwierigkeit machen. Was nun näher die Analyse der Werthsubstanz und der Werthgröße betrifft, so habe ich sie möglichst popularisirt. Anders mit der Analyse der *Werthform*. Sie ist schwerverständlich, weil die Dialektik viel schärfer ist als in der ersten Darstellung. Ich rathe daher dem nicht durchaus in dialektisches Denken eingewohnten Leser, den Abschnitt von p. 15 (Zeile 19 von oben) bis Ende p. 34 ganz zu überschlagen, und statt dessen den dem Buch zugefügten Anhang: „Die Werthform“ zu lesen. Dort wird versucht, die Sache so einfach und selbst so schulmeisterlich darzustellen, als ihre wissenschaftliche Fassung erlaubt. Nach Beendigung des Anhangs kann der Leser dann im Text wieder fortfahren mit p. 35. {#c00p003}\n\nDie *Werthform*, deren fertige Gestalt die Geldform, ist sehr inhaltslos und einfach. Dennoch hat der Menschengeist sie seit mehr als 2000 Jahren vergeblich zu ergründen gesucht, während andrerseits die Analyse viel inhaltsvollerer und komplicirterer Formen wenigstens annähernd gelang. Warum? Weil der ausgebildete Körper leichter zu studiren ist als die *Körperzelle*. Bei der Analyse der ökonomischen Formen kann außerdem weder das Mikroskop dienen, noch chemische Reagentien. Die Abstraktionskraft muß beide ersetzen. Für die bürgerliche Gesellschaft ist aber die Waarenform des Arbeitsprodukts oder die Werthform der Waare die *ökonomische Zellenform*. Dem Ungebildeten scheint sich ihre Analyse in bloßen Spitzfindigkeiten herumzutreiben. Es handelt sich dabei in der That um Spitzfindigkeiten, aber nur so wie es sich in der mikrologischen Anatomie darum handelt. {#c00p004}\n\nMit Ausnahme des Abschnitts über die Werthform wird man daher dieß Buch nicht wegen Schwerverständlichkeit anklagen können. Ich unterstelle natürlich Leser, die etwas Neues lernen, also auch selbst denken wollen. {#c00p005}\n\nDer Physiker beobachtet Naturprozesse entweder dort, wo sie in der prägnantesten Form und von störenden Einflüssen mindest getrübt erscheinen, oder, wo möglich, macht er Experimente unter Bedingungen, welche den reinen Vorgang des Prozesses sichern. Was ich in diesem Werk zu erforschen habe, ist die *kapitalistische Produktionsweise* und die ihr entsprechenden Produktions- und Verkehrsverhältnisse. Ihre klassische Stätte ist bis jetzt England. Dieß der Grund, warum es zur Hauptillustration meiner theoretischen Entwicklung dient. Sollte jedoch der deutsche Leser pharisäisch die Achseln zucken über die Zustände der englischen Industrie- und Ackerbauarbeiter, oder sich optimistisch dabei beruhigen, daß in Deutschland die Sachen noch lange nicht so schlimm stehn, so muß ich ihm zurufen: De te fabula narratur! {#c00p006}\n\nAn und für sich handelt es sich nicht um den höheren oder niedrigeren Entwicklungsgrad der gesellschaftlichen Antagonismen, welche aus den Naturgesetzen der kapitalistischen Produktion entspringen. Es handelt sich um *diese Gesetze selbst*, um diese mit eherner Nothwendigkeit wirkenden und sich durchsetzenden Tendenzen. Das industriell entwickeltere Land zeigt dem minder entwickelten nur das Bild der eignen Zukunft! {#c00p007}\n\nAber abgesehn hiervon. Wo die kapitalistische Produktion völlig bei uns eingebürgert ist, z. B. in den eigentlichen Fabriken, sind die Zustände viel schlechter als in England, weil das Gegengewicht der Fabrikgesetze fehlt. In allen andren Sphären quält uns, gleich dem ganzen übrigen kontinentalen Westeuropa, nicht nur die Entwicklung der kapitalistischen Produktion, sondern auch der Mangel ihrer Entwicklung. Neben den modernen Nothständen drückt uns eine ganze Reihe vererbter Nothstände, entspringend aus der Fortvegetation alterthümlicher, überlebter Produktionsweisen mit ihrem Gefolg von zeitwidrigen gesellschaftlichen und politischen Verhältnissen. Wir leiden nicht nur von den Lebenden, sondern auch von den Todten. Le mort saisit le vif! {#c00p008}\n\nIm Vergleich zur englischen ist die sociale Statistik Deutschlands und des übrigen kontinentalen Westeuropa’s elend. Dennoch lüftet sie den Schleier grade genug, um hinter demselben ein Medusenhaupt ahnen zu lassen. Wir würden vor unsren eignen Zuständen erschrecken, wenn unsre Regierungen und Parlamente, wie in England, periodische Untersuchungskommissionen über die ökonomischen Verhältnisse bestallten, wenn diese Kommissionen mit derselben Machtvollkommenheit, wie in England, zur Erforschung der Wahrheit ausgerüstet würden, wenn es gelänge, zu diesem Behuf ebenso sachverständige, unparteiische und rücksichtslose Männer zu finden, wie die Fabrikinspektoren Englands sind, seine ärztlichen Berichterstatter über „Public Health“ (Oeffentliche Gesundheit), seine Untersuchungskommissäre über die Exploitation der Weiber und Kinder, über Wohnungs- und Nahrungszustände u. s. w. Perseus brauchte eine Nebelkappe zur Verfolgung von Ungeheuern. Wir ziehen die Nebelkappe tief über Aug’ und Ohr, um die Existenz der Ungeheuer wegläugnen zu können. {#c00p009}\n\nMan muß sich nicht darüber täuschen. Wie der amerikanische Unabhängigkeitskrieg des 18. Jahrhunderts die Sturmglocke für die europäische Mittelklasse läutete, so der amerikanische Bürgerkrieg des 19. Jahrhunderts für die europäische Arbeiterklasse. In England ist der Umwälzungsprozeß mit Händen greifbar. Auf einem gewissen Höhepunkt muß er auf den Kontinent rückschlagen. Dort wird er sich in brutaleren oder humaneren Formen bewegen, je nach dem Entwicklungsgrad der Arbeiterklasse selbst. Von höheren Motiven abgesehn, gebietet also den jetzt herrschenden Klassen ihr eigenstes Interesse die Wegräumung aller gesetzlich kontrolirbaren Hindernisse, welche die Entwicklung der Arbeiterklasse hemmen. Ich habe deßwegen u. a. der Geschichte, dem Inhalt und den Resultaten der englischen Fabrikgesetzgebung einen so ausführlichen Platz in diesem Bande eingeräumt. Eine Nation soll und kann von der anderen lernen. Auch wenn eine Gesellschaft dem Naturgesetz ihrer Bewegung auf die Spur gekommen ist, — und es ist *der letzte Endzweck dieses Werks, das ökonomische Bewegungsgesetz der modernen Gesellschaft zu enthüllen* — kann sie naturgemäße Entwicklungsphasen weder überspringen, noch wegdekretiren. Aber sie kann die Geburtswehen abkürzen und mildern. {#c00p010}\n\nZur Vermeidung möglicher Mißverständnisse ein Wort. Die Gestalten von Kapitalist und Grundeigenthümer zeichne ich keineswegs in rosigem Licht. Aber es handelt sich hier um die Personen nur, soweit sie *die Personifikation ökonomischer Kategorien sind, Träger von bestimmten Klassenverhältnissen und Interessen*. Weniger als jeder andre kann mein Standpunkt, der die Entwicklung der ökonomischen Gesellschaftsformation als einen *naturgeschichtlichen Prozeß* auffaßt, den Einzelnen verantwortlich machen für Verhältnisse, deren Geschöpf er social bleibt, so sehr er sich auch subjektiv über sie erheben mag. {#c00p011}\n\nAuf dem Gebiet der politischen Oekonomie begegnet die freie wissenschaftliche Forschung nicht nur demselben Feinde, wie auf allen anderen Gebieten. Die eigenthümliche Natur des Stoffes, den sie behandelt, ruft wider sie die heftigsten, kleinlichsten und gehässigsten Leidenschaften der menschlichen Brust, die Furien des Privatinteresses, auf den Kampfplatz. Die englische Hochkirche z. B. verzeiht eher den Angriff auf 38 von ihren 39 Glaubensartikeln als auf 1/39 ihres Geldeinkommens. Heutzutage ist der Atheismus selbst eine culpa levis, verglichen mit der Kritik überlieferter Eigenthumsverhältnisse. Jedoch ist hier ein Fortschritt unverkennbar. Ich verweise z. B. auf das in den letzten Wochen veröffentlichte Blaubuch: „Correspondence with Her Majesty’s Missions Abroad, regarding Industrial Questions and Trade’s Unions.“ Die auswärtigen Vertreter der englischen Krone sprechen es hier mit dürren Worten aus, daß in Deutschland, Frankreich, kurz allen Kulturstaaten des europäischen Kontinents, eine Umwandlung der bestehenden Verhältnisse von Kapital und Arbeit ebenso fühlbar und ebenso unvermeidlich ist als in England. Gleichzeitig erklärte jenseits des atlantischen Oceans Herr Wade, Vicepräsident der Vereinigten Staaten von Nordamerika, in öffentlichen Meetings: Nach Beseitigung der Sklaverei trete die Umwandlung der Kapital- und Grundeigenthumsverhältnisse auf die Tagesordnung! Es sind dieß Zeichen der Zeit, die sich nicht verstecken lassen durch Purpurmäntel oder schwarze Kutten. Sie bedeuten nicht, daß morgen Wunder geschehn werden. Sie zeigen, wie selbst in den herrschenden Klassen die Ahnung aufdämmert, daß die jetzige Gesellschaft kein fester Krystall, sondern ein umwandlungsfähiger und beständig im Prozeß der Umwandlung begriffener Organismus ist. {#c00p012}\n\nDer zweite Band dieser Schrift wird den Cirkulationsprozeß des Kapitals (Buch II) und die Gestaltungen des Gesammtprozesses (Buch III), der abschließende dritte Band (Buch IV) die Geschichte der Theorie behandeln. {#c00p013}\n\nJedes Urtheil wissenschaftlicher Kritik ist mir willkommen. Gegenüber den Vorurtheilen der s. g. öffentlichen Meinung, der ich nie Koncessionen gemacht habe, gilt mir nach wie vor der Wahlspruch des großen Florentiners: Segui il tuo corso, e lascia dir le genti! — London, 25. Juli 1867. Karl Marx. {#c00p014}\n\n## Erstes Buch. Der Produktionsprozeß des Kapitals {#c01-book}\n\n### Erstes Kapitel. Waare und Geld {#c01}\n\n#### 1. Die Waare {#c01s1}\n\nDer Reichthum der Gesellschaften, in welchen kapitalistische Produktionsweise herrscht, erscheint als eine „ungeheure Waarensammlung“, die einzelne Waare als seine *Elementarform*. Unsere Untersuchung beginnt daher mit der Analyse der Waare. {#c01s1p001}\n\nDie Waare ist zunächst ein äußerer Gegenstand, ein Ding, das durch seine Eigenschaften menschliche Bedürfnisse irgend einer Art befriedigt. Die Natur dieser Bedürfnisse, ob sie z. B. dem Magen oder der Phantasie entspringen, ändert nichts an der Sache. Es handelt sich hier auch nicht darum, *wie* die Sache das menschliche Bedürfniß befriedigt, ob unmittelbar als Lebensmittel, d. h. als Gegenstand des Genusses, oder auf einem Umweg, als Produktionsmittel. {#c01s1p002}\n\nJedes nützliche Ding, wie Eisen, Papier u. s. w., ist unter doppeltem Gesichtspunkt zu betrachten, nach Qualität und Quantität. Jedes solche Ding ist ein Ganzes vieler Eigenschaften und kann daher nach verschiedenen Seiten nützlich sein. Diese verschiedenen Seiten und daher die mannigfachen Gebrauchsweisen der Dinge zu entdecken, ist geschichtliche That. So ist die Findung gesellschaftlicher Maße für die Quantität der nützlichen Dinge. Die Verschiedenheit der Waarenmaße entspringt theils aus der verschiedenen Natur der zu messenden Gegenstände, theils aus Convention. {#c01s1p003}\n\nDie Nützlichkeit eines Dings für das menschliche Leben macht es zum *Gebrauchswerth*. Abkürzend nennen wir das nützliche Ding selbst oder den Waarenkörper, wie Eisen, Weizen, Diamant u. s. w., Gebrauchswerth, Gut, Artikel. Bei Betrachtung der Gebrauchswerthe wird stets quantitative Bestimmtheit vorausgesetzt, wie Dutzend Uhren, Elle Leinwand, Tonne Eisen u. s. w. Die Gebrauchswerthe der Waaren liefern das Material einer eignen Disciplin, der Waarenkunde. Der Gebrauchswerth verwirklicht sich nur im Gebrauch oder der Consumtion. Gebrauchswerthe bilden den stofflichen Inhalt des Reichthums, welches immer seine gesellschaftliche Form sei. In der von uns zu betrachtenden Gesellschaftsform bilden sie zugleich die stofflichen Träger des — *Tauschwerths*. {#c01s1p004}\n\nDer Tauschwerth erscheint zunächst als das quantitative Verhältniß, die Proportion, worin sich Gebrauchswerthe einer Art gegen Gebrauchswerthe anderer Art austauschen, ein Verhältniß, das beständig mit Zeit und Ort wechselt. Der Tauschwerth scheint daher etwas Zufälliges und rein *Relatives*, ein der Waare innerlicher, immanenter Tauschwerth (valeur intrinsèque) also eine contradictio in adjecto. Betrachten wir die Sache näher. {#c01s1p005}\n\nEine einzelne Waare, ein Quarter Weizen z. B., tauscht sich in den verschiedensten Proportionen mit andern Artikeln aus. Dennoch bleibt sein Tauschwerth unverändert, ob in x Stiefelwichse, y Seide, z Gold u. s. w. ausgedrückt. Er muß also von diesen seinen verschiedenen Ausdrucksweisen unterscheidbar sein. {#c01s1p006}\n\nNehmen wir ferner zwei Waaren, z. B. Weizen und Eisen. Welches immer ihr Austauschverhältniß, es ist stets darstellbar in einer Gleichung, worin ein gegebenes Quantum Weizen irgend einem Quantum Eisen gleichgesetzt wird, z. B. 1 Quarter Weizen = a Ctr. Eisen. Was besagt diese Gleichung? Daß derselbe Werth in zwei verschiednen Dingen, in 1 Qrtr. Weizen und ebenfalls in a Ctr. Eisen existirt. Beide sind also gleich einem *Dritten*, das an und für sich weder das eine, noch das andere ist. Jedes der beiden, soweit es Tauschwerth, muß also, unabhängig von dem andern, auf dieß Dritte reducirbar sein. {#c01s1p007}\n\nEin einfaches geometrisches Beispiel veranschauliche dieß. Um den Flächeninhalt aller gradlinigen Figuren zu bestimmen und zu vergleichen, löst man sie in Dreiecke auf. Das Dreieck selbst reducirt man auf einen von seiner sichtbaren Figur ganz verschiednen Ausdruck — das halbe Produkt seiner Grundlinie mit seiner Höhe. Ebenso sind die Tauschwerthe der Waaren zu reduciren auf ein *Gemeinsames*, wovon sie ein Mehr oder Minder darstellen. {#c01s1p008}\n\nDaß die Substanz des Tauschwerths ein von der physisch-handgreiflichen Existenz der Waare oder ihrem Dasein als Gebrauchswerth durchaus Verschiednes und Unabhängiges, zeigt ihr Austauschverhältniß auf den ersten Blick. Es ist charakterisirt eben durch die *Abstraktion vom Gebrauchswerth*. Dem Tauschwerth nach betrachtet ist nämlich eine Waare grade so gut als jede andre, wenn sie nur in richtiger Proportion vorhanden ist. {#c01s1p009}\n\nUnabhängig von ihrem Austauschverhältniß oder von der Form, worin sie als Tausch-Werthe *erscheinen*, sind die Waaren daher zunächst als *Werthe* schlechthin zu betrachten. {#c01s1p010}\n\nAls Gebrauchsgegenstände oder Güter sind die Waaren körperlich verschiedne Dinge. Ihr *Werthsein* bildet dagegen ihre Einheit. Diese Einheit entspringt nicht aus der Natur, sondern aus der Gesellschaft. Die *gemeinsame gesellschaftliche Substanz*, die sich in verschiednen Gebrauchswerthen nur verschieden darstellt, ist — *die Arbeit*. {#c01s1p011}\n\nAls Werthe sind die Waaren nichts als *krystallisirte Arbeit*. Die Maßeinheit der Arbeit selbst ist die einfache Durchschnittsarbeit, deren Charakter zwar in verschiednen Ländern und Kulturepochen wechselt, aber in einer vorhandnen Gesellschaft gegeben ist. Komplicirtere Arbeit gilt nur als potenzirte oder vielmehr multiplicirte einfache Arbeit, so daß z. B. ein kleineres Quantum komplicirter Arbeit gleich einem größeren Quantum einfacher Arbeit. *Wie* diese Reduktion geregelt wird, ist hier gleichgültig. *Daß* sie beständig vorgeht, zeigt die Erfahrung. Eine Waare mag das Produkt der komplicirtesten Arbeit sein. Ihr Werth setzt sie dem Produkt einfacher Arbeit gleich und stellt daher selbst nur ein bestimmtes Quantum einfacher Arbeit dar. {#c01s1p012}\n\n<!-- role: translation -->\n\n## 序言 {#c00-vorwort}\n\n我向公众呈献其第一卷的这部著作，构成我 1859 年发表的著作《{{政治经济学批判|Zur Kritik der politischen Oekonomie}}》的续篇。开端与续篇之间相隔如此之久，{{归因于一场多年的疾病|einer langjährigen Krankheit geschuldet}}，它一再打断了我的工作。 {#c00p001}\n\n前一部著作的内容在本卷的第一章中作了{{摘要式重述|resümirt}}。此举不仅是为了衔接与完备。{{阐述方式|Die Darstellung}}本身也得到了改进。只要{{事情本身|der Sachverhalt}}多少允许，先前仅作提示的许多要点在此得到了进一步展开；反之，先前详尽展开之处，在此则仅作提示。关于价值理论和货币理论的历史的各节，现在自然完全删去。不过，前一部著作的读者在第一章的注释中，会发现有关该理论历史的新资料来源。 {#c00p002}\n\n{{万事开头难|Aller Anfang ist schwer}}，这在每一门科学中皆然。因此，理解第一章——尤其是其中包含{{商品分析|Analyse der Waare}}的那一节——将造成最大的困难。至于{{价值实体|Werthsubstanz}}与{{价值量|Werthgröße}}的分析，我已尽可能使之通俗化。[^v1]而{{*价值形式*|Werthform}}的分析则不然。它之所以难以理解，是因为其中的辩证法比最初的阐述{{尖锐得多|viel schärfer}}。因此，我劝告尚未完全习惯于辩证思维的读者，把从第 15 页（自上数第 19 行）到第 34 页末尾的那一节完全跳过，改读本书所附的附录《{{价值形式|Die Werthform}}》。那里试图把这件事叙述得尽可能简单，甚至尽可能像{{教蒙童那样|schulmeisterlich}}，只要它的科学表述允许如此。读完附录之后，读者便可从正文第 35 页继续读下去。 {#c00p003}\n\n{{*价值形式*|Die Werthform}}——其完成形态即{{货币形式|Geldform}}——是极其贫乏而简单的。然而，人类精神两千多年来徒劳地试图探究它；另一方面，对内容远为丰富、远为复杂的形式的分析却至少近似地获得了成功。为什么？因为发育成熟的身体比{{*身体细胞*|Körperzelle}}更容易研究。况且，在分析经济形式时，显微镜和化学试剂都无济于事。{{抽象力|Die Abstraktionskraft}}必须取代二者。但对于资产阶级社会来说，劳动产品的{{商品形式|Waarenform}}或商品的价值形式，就是{{*经济的细胞形式*|ökonomische Zellenform}}。在未受教养的人看来，对它的分析似乎只是在单纯的{{钻牛角尖的琐屑之谈|Spitzfindigkeiten}}中打转。事实上这里涉及的确实是琐屑的微末辨析，但只是像在{{显微解剖学|mikrologische Anatomie}}中涉及的那样。 {#c00p004}\n\n因此，除了关于价值形式的那一节以外，人们不能指责这本书晦涩难懂。我当然是以那些想学到某种新东西、因而也愿意自己思考的读者为前提的。 {#c00p005}\n\n物理学家观察自然过程，或者是在它们以最凝练的形式、最少受干扰影响而显现的地方，或者尽可能在保证过程纯粹进行的条件下做实验。我在本书中要探究的，是{{*资本主义生产方式*|kapitalistische Produktionsweise}}以及与之相适应的{{生产关系和交往关系|Produktions- und Verkehrsverhältnisse}}。它的典型所在地至今是英国。这就是它被用作我的理论阐述的主要例证的理由。然而，如果德国读者对英国工业和农业工人的状况法利赛人式地耸耸肩膀，或者乐观地自我安慰说，在德国事情还远没有这样糟糕，那么我必须向他喊道：{{这故事说的正是你！|De te fabula narratur!}} {#c00p006}\n\n{{自在自为地看|An und für sich}}，问题不在于由资本主义生产的{{自然规律|Naturgesetze}}所引起的社会对抗的发展程度较高还是较低。问题在于*这些规律本身*，在于这些以{{铁的必然性|eherner Nothwendigkeit}}发生作用并{{贯彻自身|sich durchsetzenden}}的{{趋势|Tendenzen}}。工业较发达的国家向工业较不发达的国家所显示的，只是后者自身未来的景象！ {#c00p007}\n\n但撇开这一点不谈。在资本主义生产已完全在我们这里安家落户的地方，例如在真正的工厂里，状况比英国糟糕得多，因为缺少工厂法的抗衡。在所有其他领域，如同整个西欧大陆其余地方一样，折磨我们的不仅是资本主义生产的发展，而且是它的发展的不足。除了现代的灾难之外，还有一整系列遗传下来的灾难压迫着我们，它们源于古老的、已经过时的生产方式的苟延残喘，以及随之而来的不合时宜的社会关系和政治关系。我们不仅受活人的折磨，也受死人的折磨。{{死人抓住了活人！|Le mort saisit le vif!}} {#c00p008}\n\n与英国相比，德国及西欧其余大陆国家的社会统计是可怜的。然而，它恰好把帷幕掀开到足够的程度，使人得以在帷幕后面隐约窥见一颗美杜莎的头颅。倘若我们的政府和议会也像英国那样，委任定期的调查委员会去考察经济关系，倘若这些委员会也像英国那样被赋予探究真相的全权，倘若为此能够找到像英国工厂视察员那样精通业务、不偏不倚而又无所顾忌的人，找到像英国那些关于「{{公共卫生|Public Health}}」的医生报告人、那些调查妇女和儿童受剥削状况以及居住和饮食状况等等的调查委员，那么，我们就会在我们自己的状况面前大吃一惊。珀尔修斯为追踪怪物需要一顶隐身帽。我们却把隐身帽深深地拉过眼睛和耳朵，为的是能够矢口否认怪物的存在。 {#c00p009}\n\n对此不应自欺。正如 18 世纪的美国独立战争为欧洲中等阶级敲响了警钟，19 世纪的美国内战则为欧洲工人阶级敲响了警钟。在英国，这一变革过程是伸手可触的。它一旦达到某一高度，就必然反冲回大陆。在那里，它将采取较为野蛮或较为人道的形式，视工人阶级自身的发展程度而定。撇开更高的动机不谈，现在占统治地位的阶级的自身利益也要求清除一切可由法律控制的、阻碍工人阶级发展的障碍。因此，我特别把英国工厂立法的历史、内容和结果在本卷中给予了如此详尽的篇幅。一个民族应当而且能够向另一个民族学习。即使一个社会已经摸索到了它自身运动的自然规律——而*本书的最终目的正是揭示现代社会的经济运动规律*——它既不能跳过也不能用法令取消自然的发展阶段。但它能够缩短并减轻{{分娩的阵痛|Geburtswehen}}。 {#c00p010}\n\n为避免可能的误解，再说一句。我绝没有把资本家和土地所有者的形象描绘在玫瑰色的光辉之中。但这里涉及的只是{{这些个人|die Personen}}，而且仅仅就他们是{{*经济范畴的人格化*|Personifikation ökonomischer Kategorien}}、是特定阶级关系和利益的{{*承担者*|Träger}}而言。我的立场把经济社会形态的发展理解为一种{{*自然史的过程*|naturgeschichtlicher Prozeß}}，因此它比任何其他立场都更少可能要个人对种种关系负责，因为个人在社会上始终是这些关系的产物，尽管他在主观上可以多么超脱于这些关系之上。 {#c00p011}\n\n在政治经济学领域，自由的科学研究所遭遇的敌人，并不亚于在其他一切领域。它所处理的材料的特殊性质，把人类胸中最激烈、最琐屑、最可憎的激情，把私人利益的复仇女神，召唤到战场上来反对它。例如，英国国教会宁可宽恕对它的 39 条信纲中 38 条的攻击，也不肯宽恕对它的货币收入中 1/39 的攻击。如今，与对传统所有制关系的批判相比，无神论本身已是一种{{轻微的过失|culpa levis}}。然而，这里有一种进步是无可否认的。例如，我请读者参看最近几周发表的蓝皮书：《{{女王陛下驻外使团关于工业问题与工会的通信|Correspondence with Her Majesty’s Missions Abroad, regarding Industrial Questions and Trade’s Unions}}》。英国王室的外交代表们在这里直言不讳地宣称：在德国、法国，简言之，在欧洲大陆一切文明国家中，现存资本与劳动关系的变革，正如在英国一样，是同样可感觉到的，也是同样不可避免的。与此同时，在大西洋彼岸，北美合众国副总统韦德先生在公开集会上宣称：奴隶制废除之后，资本与土地所有制关系的变革已提上日程！这些是时代的征兆，无论紫袍还是黑袍都无法把它们遮掩起来。它们并不意味着明天就会发生奇迹。它们表明，甚至在统治阶级内部，也已朦胧地意识到：现今社会并非一个坚实的{{晶体|Krystall}}，而是一个能够变化、并且不断处于变化过程中的{{有机体|Organismus}}。 {#c00p012}\n\n本书的第二卷将论述资本的流通过程（第二册）和总过程的诸形态（第三册），作为结尾的第三卷（第四册）则将论述理论史。 {#c00p013}\n\n任何科学批判的意见，我都欢迎。对于所谓公众舆论的偏见——我从未对它作过任何让步——我依然信守那位伟大的佛罗伦萨人的箴言：{{走你自己的路，让人家去说吧！|Segui il tuo corso, e lascia dir le genti!}}——伦敦，1867 年 7 月 25 日。卡尔·马克思。 {#c00p014}\n\n## 第一册 资本的生产过程 {#c01-book}\n\n### 第一章 商品和货币 {#c01}\n\n#### 1. 商品 {#c01s1}\n\n在{{资本主义生产方式|kapitalistische Produktionsweise}}占统治地位的社会中，财富{{表现为|erscheint als}}一个「{{庞大的商品堆积|ungeheure Waarensammlung}}」，[^c1n1]单个商品则表现为它的{{*元素形式*|Elementarform}}。因此，我们的研究便从分析商品开始。 {#c01s1p001}\n\n商品首先是一个外界的对象，一个物，它凭借自身的属性满足人的某种需要。这种需要的性质如何，例如它究竟源于胃还是源于幻想，并不改变事情本身。[^c1n2]这里也不涉及物*如何*满足人的需要，是直接作为生活资料，即作为享受的对象，还是绕道而行，作为生产资料。 {#c01s1p002}\n\n每一个有用物，如铁、纸等等，都可以从双重的 [S. 2] 观点来考察，即从{{质|Qualität}}和{{量|Quantität}}两方面来考察。每一个这样的物都是许多属性的总和，因而可以在不同的方面有用。发现这些不同的方面，从而发现物的多种多样的使用方式，乃是历史的事业。[^c1n3]同样，为有用物的量寻找社会{{尺度|Maße}}，也是如此。商品尺度的种种差别，部分地源于所测量的对象本身的不同性质，部分地源于约定俗成。 {#c01s1p003}\n\n一个物对于人类生活的有用性，使它成为{{*使用价值*|Gebrauchswerth}}。[^c1n4]为简便起见，我们就把有用物本身，或{{商品体|Waarenkörper}}，如铁、小麦、金刚石等等，称为使用价值、财物、物品。在考察使用价值时，总是以量的规定性为前提，如一打表、一码麻布、一吨铁等等。商品的使用价值为一种专门的学科即{{商品学|Waarenkunde}}提供材料。[^c1n5]使用价值只有在使用或消费中才得以实现。使用价值构成财富的物质内容，不论财富的社会形式如何。在我们所要考察的社会形式中，它们同时构成——{{*交换价值*|Tauschwerth}}的物质承担者。 {#c01s1p004}\n\n交换价值首先{{表现为|erscheint zunächst als}}一种{{量的关系|quantitative Verhältniß}}，即一种使用价值与另一种 [S. 3] 使用价值相交换的比例，[^c1n6]这种比例随着时间和地点的不同而不断变化。因此，交换价值{{似乎是|scheint daher}}一种偶然的、纯粹{{*相对的*|Relatives}}东西，而商品内在的、固有的交换价值（{{内在价值|valeur intrinsèque}}）则是一个{{形容词矛盾|contradictio in adjecto}}。[^c1n7]让我们更仔细地考察一下这件事情。 {#c01s1p005}\n\n单个商品，例如一夸特小麦，以极不相同的比例与其他物品相交换。然而，无论它表现为 x 鞋油、y 丝绸、z 黄金等等，它的交换价值始终保持不变。因此，它必定可以与这些各不相同的{{表现方式|Ausdrucksweisen}}区别开来。 {#c01s1p006}\n\n其次，我们取两种商品，例如小麦和铁。无论它们的交换关系如何，这种关系总可以表现为一个等式，其中一定量的小麦被等同于某一数量的铁，例如 1 夸特小麦 = a 公担铁。这个等式说的是什么呢？它说的是：同一个价值存在于两个不同的物中，存在于 1 夸特小麦中，也同样存在于 a 公担铁中。因此，二者都等于一个{{*第三者*|Dritten}}，这个第三者{{自在自为地|an und für sich}}既不是前者，也不是后者。二者中的每一个，就其是交换价值而言，必定可以独立于另一个而还原为这个第三者。 {#c01s1p007}\n\n一个简单的几何学例子可以说明这一点。为了确定和比较一切直线图形的面积，人们把它们分解为三角形。三角形本身又被还原为一个与它的可见形状完全不同的表达式——它的底与高之积的一半。同样，商品的交换价值也必须还原为一个{{*共同的东西*|Gemeinsames}}，它们所表示的只是这个东西的多或少。 {#c01s1p008}\n\n交换价值的实体与商品那种物理上可触摸的{{实存|Existenz}}、或与其作为使用价值的{{定在|Dasein}} [S. 4] 全然不同且相互独立，这一点在商品的交换关系上即可一目了然。交换关系恰恰以{{*抽去使用价值*|Abstraktion vom Gebrauchswerth}}为其特征。因为，就交换价值而言，一种商品与任何另一种商品完全一样，只要它以恰当的比例存在。[^c1n8] {#c01s1p009}\n\n因此，商品不依赖于其交换关系、也不依赖于它们作为交换价值所{{*显现*|erscheinen}}于其中的那个形式，首先就应当被{{径直地|schlechthin}}视为*价值*。[^c1n9] {#c01s1p010}\n\n作为使用对象或财物，商品是物质上彼此不同的物。它们的{{*价值存在*|Werthsein}}则相反，构成它们的{{统一性|Einheit}}。这种统一性并非源于自然，而是源于社会。那在种种不同的使用价值中只是以不同方式显现出来的{{*共同的社会实体*|gemeinsame gesellschaftliche Substanz}}，就是——*劳动*。 {#c01s1p011}\n\n作为价值，商品无非是{{*结晶化的劳动*|krystallisirte Arbeit}}。劳动本身的计量单位是{{简单平均劳动|einfache Durchschnittsarbeit}}，其性质固然在不同国家和不同文化时代有所变化，但在一个既存的社会中却是既定的。较复杂的劳动只算作{{乘方了的|potenzirte}}、或者毋宁说{{倍加了的|multiplicirte}}简单劳动，以致例如较小量的复杂劳动等于较大量的简单劳动。这种还原*如何*被调节，在此无关紧要。它*经常*在进行，这一点已由经验表明。一种商品尽可以是极其复杂的劳动的产物。它的价值却把它等同于简单劳动的产物，因而它本身也只表现为一定量的简单劳动。 {#c01s1p012}\n\n<!-- role: scholia -->\n\n<!-- for: c00p003 -->\n<a id=\"ann-1\"></a>\n> **[笺注 1 · 方法论 · 句法] 「万事开头难」：为何 1867 年初版特设《价值形式》附录？**\n>\n> 【概念/黑格尔参照】「{{万事开头难|Aller Anfang ist schwer}}」并非泛泛格言，而是对黑格尔《逻辑学》著名命题「{{科学必须从何开始？|Womit muß der Anfang der Wissenschaft gemacht werden?}}」的通俗转写。黑格尔的答案是：开端必须是直接的无规定的单纯者，即{{纯有|reines Sein / pure being}}，它通过自身的内在否定性展开为{{变|Werden / becoming}}。马克思以「商品」开端，表面上同样是一个「直接物」，但商品不是逻辑抽象的纯有，而是{{可感觉而又超感觉的物|sinnlich übersinnliches Ding}}，其「简单性」本身已经是资本主义生产关系的具体凝结。因此，马克思的「开端」不是黑格尔式无规定的直接性，而是最丰富的具体性被置入一个看似自明的物中——这正是唯物主义对黑格尔开端的*颠倒*：开端之「难」不在于纯粹性之空洞，而在于商品形式本身是{{现实抽象|Realabstraktion}}的产物。\n>\n> 【句法与词源】本段核心句「{{价值形式的分析则不然|Anders mit der Analyse der Werthform}}」是一个省略谓语的对照句，德文以 `Anders mit + Dativ` 直接切断前文「{{尽可能通俗化|möglichst popularisirt}}」的叙述流，造成句法上的断裂，逻辑重心落在{{价值形式|Werthform}}上。紧接着的「{{它之所以难以理解，是因为辩证法比最初的阐述尖锐得多|Sie ist schwerverständlich, weil die Dialektik viel schärfer ist als in der ersten Darstellung}}」中，{{更尖锐|schärfer}}一词在 1867 年初版中特指辩证运动的尖锐性——即价值形式中个别与一般、相对价值形式与等价形式之间的{{反思规定|Reflexionsbestimmungen / determinations of reflection}}以最纯粹、最不留余地的方式相互{{映现|scheinen}}。此处 schärfer 不可译作「更清晰」，而应理解为「更锋利、更不留缓冲」，与黑格尔《逻辑学》本质论中反思规定的尖锐对立相呼应。\n>\n> 【批判意涵】马克思建议读者「跳过」正文而改读附录，这一姿态本身具有辩证反讽：附录的「{{教科书式的浅显|schulmeisterlich}}」并非对辩证法的放弃，而是将同一内容以非辩证的排列重新呈现。这恰恰证明：价值形式的困难不在于内容的深奥，而在于*辩证运动形式*本身对{{知性思维|verständiges Denken}}的抗拒。黑格尔在《精神现象学》前言中早已指出，知性思维无法把握思辨命题中主词与谓词的相互运动；马克思在此将这一认识论困难历史化：读者之所以难以理解价值形式，是因为他们身处价值形式已经完成的世界中，把结果当作{{前提|Voraussetzung / presupposition}}来接受。\n\n<!-- for: c00p004 -->\n<a id=\"ann-2\"></a>\n> **[笺注 2 · 方法论 · 概念] 「经济细胞形式」与抽象力**\n>\n> 【概念/黑格尔参照】「{{细胞形式|Zellenform}}」与「{{抽象力|Abstraktionskraft}}」构成一对方法论上的反题：对象越是「{{贫乏而简单|inhaltslos und einfach}}」，其概念把握反而越困难。这并非经验心理学的悖论，而是黑格尔逻辑中开端问题的唯物主义改写。在《逻辑学》中，{{纯有|reines Sein / pure being}}作为最空洞、最无规定的开端，恰恰因为缺乏一切可借以固定的规定性而最难于「固定」为知性的对象；同样，价值形式作为资产阶级财富的「元素形式」，其简单性不是贫乏，而是*尚未展开的总体性*——它把整个资本主义生产关系的逻辑压缩在自身之内。马克思用「细胞」而非黑格尔的「存在」开端，表明他拒绝从逻辑范畴演绎出社会形式，而是从感性—社会的「最简单规定性」出发。\n>\n> 【句法与词源】「{{抽象力必须取代二者|Die Abstraktionskraft muß beide ersetzen}}」一句中，{{取代|ersetzen}}的宾语是「显微镜和化学试剂」二者，主语是单数的{{抽象力|Abstraktionskraft}}。这里的 Kraft（力）并非自然科学意义上的作用力，而是承接德国观念论中{{想象力|Einbildungskraft}}、{{判断力|Urteilskraft}}的构词法：一种主体的、非工具性的把握能力。1867 年初版中{{琐屑辨析|Spitzfindigkeiten}}以疏排体两次出现，第一次带「{{单纯的|bloßen}}」作贬义限定，第二次则通过「{{事实上|in der That}}」加以翻转——这是典型的黑格尔式规定之否定：同一个词从日常知性的蔑称被提升为科学方法的严格名称。\n>\n> 【批判意涵】「{{显微解剖学|mikrologische Anatomie}}」的类比具有双重锋芒。一方面，它把政治经济学批判从经验主义归纳法中剥离，因为{{价值对象性|Werthgegenständlichkeit}}是纯粹社会的、非感性的对象性；另一方面，它暗含对古典政治经济学的批判：斯密和李嘉图之所以在价值形式上「两千多年徒劳」，正因为他们把抽象力误用为经验抽象，而非概念地重构使商品成为商品的*形式规定*。这是对黑格尔「{{从抽象上升到具体|Aufsteigen vom Abstrakten zum Konkreten}}」的唯物主义占有。\n\n<!-- for: c00p007 -->\n<a id=\"ann-3\"></a>\n> **[笺注 3 · 范畴 · 句法] 「自然规律」与「铁的必然性」：历史规律还是决定论？**\n>\n> 【概念/黑格尔参照】{{自然规律|Naturgesetze}}在此并非自然科学意义上的经验法则，而是对黑格尔规律概念的唯物主义转写。在《逻辑学》本质论中，{{规律|Gesetz / law}}是{{现象|Erscheinung / appearance}}之持存的、同一的映像；自然规律作为盲目的必然性，其概念尚处于外在性中，未达于自为的概念。马克思将这一逻辑范畴嫁接到资本主义生产的「社会自然力」上：它像自然规律一样外在于个体意志而不可任意取消，却绝非超历史的永恒法则。{{自在自为地|an und für sich / in and for itself}}直接取自黑格尔术语，但马克思将其从思辨的绝对主体拉回到「{{事情本身|die Sache selbst}}」的唯物主义层面：问题不在现象层面的高低程度，而在规律自身的自在自为结构。\n>\n> 【句法与词源】「{{以铁的必然性发生作用并贯彻自身的趋势|mit eherner Nothwendigkeit wirkenden und sich durchsetzenden Tendenzen}}」一句是全段逻辑重心。{{铁的|ehern}}指向青铜与铁器的坚硬不可弯曲，取代了黑格尔{{绝对必然性|absolute Nothwendigkeit}}的思辨色彩。关键在于{{贯彻自身的|sich durchsetzenden}}：这是反身动词 sich durchsetzen 的第一分词作定语，反身结构表明趋势不是被外在力量推行，而是通过自身的{{中介|Vermittlung / mediation}}在对抗中实现自身——与黑格尔{{自我设定的|sich setzende}}反思结构同构。\n>\n> 【批判意涵】马克思在此翻转了黑格尔的必然性概念。黑格尔的{{必然性|Nothwendigkeit / necessity}}最终在概念中达到自我透明的自由；而马克思的「铁的必然性」恰恰指向一种盲目的、类自然的必然性——资本的趋势像自然力一样「在背后」贯彻自身。末句「只是后者自身未来的{{景象|Bild}}」中，Bild 近于黑格尔的{{映像|Schein}}：较不发达国家所见的并非永恒宿命，而是同一历史生产方式在另一时空中的先行展现。\n\n<!-- for: c00p011 -->\n<a id=\"ann-4\"></a>\n> **[笺注 4 · 本体论 · 概念] 人格化与「经济范畴的承担者」**\n>\n> 【概念/黑格尔参照】{{人格化|Personifikation}}与{{承担者|Träger / bearer}}在此构成对黑格尔法哲学中{{人格|Person}}概念的唯物主义翻转。黑格尔在《法哲学原理》§35 中把人格规定为在有限性中自知为无限的、普遍的自由主体，其法权形式以财产为{{定在|Dasein / determinate being}}。马克思则把人格从法权主体降为逻辑位置的占位者：资本家不是因其个人意志而成为资本家，而是作为「{{经济范畴的人格化|Personifikation ökonomischer Kategorien}}」被资本这一主体所设定。这与《精神现象学》中「{{实体即主体|Substanz als Subjekt}}」的结构性主体观形成鲜明对照：在资本主义中真正运动的主体是价值，经验个人只是其承担者。\n>\n> 【句法与词源】Träger 在 1867 年德语中兼有「承担者」「载体」「搬运者」之义，马克思刻意不用 Subjekt 或 Individuum，以排除能动性联想。疏排强调的「{{这些个人|die Personen}}」与限定从句「{{仅仅就他们是……而言|nur, soweit sie … sind}}」构成严格限定，表明个人在此只作为范畴功能的占位点进入分析。「{{自然史的过程|naturgeschichtlicher Prozeß}}」则借用历史哲学语汇，同时将其去目的论化：{{发展|Entwicklung}}不是概念自身的展开，而是可作科学解剖的规律性进程。\n>\n> 【批判意涵】「{{尽管他在主观上可以多么超脱于这些关系之上|so sehr er sich auch subjektiv über sie erheben mag}}」这一让步从句极富反讽力量：主观上的超脱姿态本身仍被客观关系所规定。马克思由此拒绝道德归责的批判模式——不是为资本家开脱，而是指出批判的锋芒必须从个人德性转向结构性的{{关系|Verhältnisse}}，这正对应黑格尔《逻辑学》中本质不在孤立承担者之中、而在关系网络之中的洞见。\n\n<!-- for: c01s1p001 -->\n<a id=\"ann-5\"></a>\n> **[笺注 5 · 开端 · 句法] 全书第一句的「显现」与商品的元素形式**\n>\n> 【概念/黑格尔参照】{{显现|erscheint}}在此并非「显得是而其实不是」的单纯幻觉，而是本质论意义上的{{现象|Erscheinung / appearance}}：本质必须显现，显现是本质自身的展开方式。黑格尔在《逻辑学》本质论中严格区分{{假象|Schein / illusory being}}（映现于本质之内的直接性）与{{现象|Erscheinung / appearance}}（本质走出自身、获得实存的规定性）。马克思以 erscheint 而非 ist 开启全书，拒绝把商品堆积直接等同于超历史的财富本身，而是将其把握为资本主义生产方式这一本质的必然显现形式——本质正是在其显现形式中被解读的。\n>\n> 【句法与词源】{{表现为|erscheint als}}的句法重心落在 als 上：它在「是」与「显现」之间维持张力。马克思用引号括起「{{庞大的商品堆积|ungeheure Waarensammlung}}」，既自我征引 1859 年《政治经济学批判》，又将古典政治经济学当作现成事实陈述的对象纳入批判视野。疏排强调的{{元素形式|Elementarform}}是全书第一个被标出的范畴，它取自化学的「元素」隐喻，却承担着逻辑学「不可再还原的简单规定性」的职能——恰如黑格尔《逻辑学》开端的{{有|Sein / being}}。\n>\n> 【批判意涵】Elementarform 的「元素」不是物理原子，而是辩证的{{细胞形式|Zellenform}}（正如马克思在 1867 年初版序言中已明确使用的概念）。单个商品并非自足物，它之所以是「元素」，恰恰因为它只有作为商品堆积中的一员、作为价值形式运动的一个{{环节|Moment / moment}}才能被理解。开篇句由此完成了对黑格尔「科学从何开始」问题的唯物主义回答：开端不是纯粹存在，而是资本主义社会最日常、最感性的显现形式——商品。\n\n<!-- for: c01s1p005 -->\n<a id=\"ann-6\"></a>\n> **[笺注 6 · 逻辑学 · 概念] 交换价值之「假象」与「形容词矛盾」**\n>\n> 【概念/黑格尔参照】马克思在此以「{{首先表现为|erscheint zunächst als}}」与「{{因此似乎是|scheint daher}}」两个动词精确区分了黑格尔《逻辑学》中{{现象|Erscheinung / appearance}}与{{假象|Schein / illusory being}}的层次。交换价值就其流通表面的直接形态而言「表现为」量的比例；但一旦被孤立地仅把握为比例，它便跌落为 Schein——一种在自身之外拥有本质的、非本质的直接性。马克思的唯物主义翻转在于：这一 Schein 不是主观错觉，而是商品形式本身必然产生的{{必然假象|notwendiger Schein}}。\n>\n> 【句法与词源】「{{商品内在的、固有的交换价值因此是一个形容词矛盾|ein der Waare innerlicher, immanenter Tauschwerth (valeur intrinsèque) also eine contradictio in adjecto}}」一句的重心在推论副词 also：它从「纯粹相对的」这一表面规定顺势推出经院逻辑意义上的{{形容词矛盾|contradictio in adjecto}}（谓词与主词概念冲突，如「圆的方」）。1867 年初版将法文{{内在价值|valeur intrinsèque}}（重农学派与古典经济学遗产）与拉丁文经院术语并置，以{{相对的|Relatives}}对照「内在的、固有的」，暗示这一对立本身尚待辩证审查。\n>\n> 【批判意涵】「{{让我们更仔细地考察一下这件事情|Betrachten wir die Sache näher}}」是典型的黑格尔式过渡语。马克思并不停留于庸俗经济学的相对主义，而是顺着 Schein 的自我矛盾推进：既然不同商品在同一时空点上可通约，便必然要求一个「{{第三者|ein Drittes}}」。这正对应黑格尔本质论从反思规定向{{根据|Grund / ground}}的推进——在马克思这里，这一实体性基础不是绝对主体，而是抽象人类劳动。\n\n<!-- for: c01s1p010 -->\n<a id=\"ann-7\"></a>\n> **[笺注 7 · 本质论 · 概念] 「作为单纯的价值」与价值实体的抽象**\n>\n> 【概念/黑格尔参照】{{径直地|schlechthin}}在 1867 年初版中承担着严格的逻辑功能：它并非「随便地」，而是「无条件地、就其自身而言」——呼应黑格尔本质论中{{自在自为地|an und für sich}}的表述姿态。马克思在此要求将商品不依赖于交换关系和显现形式而「径直视为价值」，意味着一次*方法论上的回溯抽象*：从{{借以显现的形式|Form, worin sie als Tausch-Werthe erscheinen}}回溯到作为社会实体的价值本身。这里的 erscheinen 依然严格区分于主观错觉：交换价值形式是价值必然的显现方式。\n>\n> 【句法与词源】前置的否定性条件短语「{{不依赖于其交换关系或借以显现的形式|Unabhängig von ihrem Austauschverhältniß oder von der Form, worin sie als Tausch-Werthe erscheinen}}」将两个 von 短语并列，主句逻辑重心落在推论词 daher 与 schlechthin 上。1867 年初版保留复数旧正字法 Werthe 与连字符形式 Tausch-Werthe，并与下两段的{{价值存在|Werthsein}}及{{结晶化的劳动|krystallisirte Arbeit}}相呼应：后者以完成被动分词将动态劳动凝固为可度量的社会实体。\n>\n> 【批判意涵】此段可与《精神现象学》「力与知性」章对照：黑格尔那里，知性从力的外化回溯到力的内在本质，构筑出与感性世界对峙的{{倒立的世界|verkehrte Welt / inverted world}}；马克思从交换价值回溯到价值实体，却拒绝将价值神秘化为彼岸的静态物。价值作为「结晶化的劳动」不是思维的虚构，而是资本主义交换实践每天都在客观执行的{{现实抽象|Realabstraktion / real abstraction}}。\n\n<!-- /role -->\n\n---\n\n## 附录：术语对照与笺注总目 {#appendix}\n\n### 核心术语对照表 {#glossary}\n\n| 德文原词（1867 正字法） | 黑格尔英译参照（PhS / SL） | 本译本汉译 |\n|---|---|---|\n| Aufhebung / aufheben | sublation / sublate | **扬弃** |\n| Moment | moment | **环节** |\n| Vermittlung / vermittelt | mediation / mediated | **中介 / 经过中介的** |\n| Unmittelbarkeit | immediacy | **直接性** |\n| setzen / voraussetzen | posit / presuppose | **设定 / 预设** |\n| an sich / für sich / an und für sich | in itself / for itself / in and for itself | **自在 / 自为 / 自在自为** |\n| Reflexion / Reflexionsbestimmung | reflection / determination of reflection | **反思、映现 / 反思规定** |\n| Schein | semblance / illusory being | **假象（映现）** |\n| Wesen / Erscheinung / Erscheinungsform | essence / appearance / form of appearance | **本质 / 现象 / 表现形态** |\n| Dasein / Existenz | determinate being / existence | **定在 / 实存** |\n| Waare / Elementarform / Zellenform | commodity / elementary form / cell-form | **商品 / 元素形式 / 细胞形式** |\n| Gebrauchswerth / Tauschwerth / Werth | use-value / exchange-value / value | **使用价值 / 交换价值 / 价值** |\n| Werthsubstanz / Werthgröße / Werthform | substance / magnitude / form of value | **价值实体 / 价值量 / 价值形式** |\n| sinnlich übersinnliches Ding | sensuous-supersensuous thing | **可感觉而又超感觉的物** |\n| Personifikation / Träger | personification / bearer | **人格化 / 承担者** |\n\n### 笺注总目 {#ann-index}\n\n- **笺注 1**〔方法论 · 句法〕：[「万事开头难」：为何 1867 年初版特设《价值形式》附录？](#ann-1)\n- **笺注 2**〔方法论 · 概念〕：[「经济细胞形式」与抽象力](#ann-2)\n- **笺注 3**〔范畴 · 句法〕：[「自然规律」与「铁的必然性」：历史规律还是决定论？](#ann-3)\n- **笺注 4**〔本体论 · 概念〕：[人格化与「经济范畴的承担者」](#ann-4)\n- **笺注 5**〔开端 · 句法〕：[全书第一句的「显现」与商品的元素形式](#ann-5)\n- **笺注 6**〔逻辑学 · 概念〕：[交换价值之「假象」与「形容词矛盾」](#ann-6)\n- **笺注 7**〔本质论 · 概念〕：[「作为单纯的价值」与价值实体的抽象](#ann-7)\n\n---\n\n[^v1]: 这一点之所以显得尤为必要，是因为就连 F. 拉萨尔反对舒尔采-德里奇的著作中那一节——他在其中宣称要给出我对上述论题的阐述的「{{精神精髓|die geistige Quintessenz}}」——也包含着严重的误解。{{顺带说一句|En passant}}。如果说 F. 拉萨尔把他经济学著作中的全部一般理论原理，例如关于资本的历史性质、关于生产关系与生产方式之间的联系等等，几乎逐字逐句地、直至我所创造的术语，都从我的著作中借用过来，而且不注明出处，那么这种做法多半是出于宣传上的考虑。我当然不是指他的细节阐述和实际应用，那些与我无关。（原序言脚注 1）\n[^c1n1]: Karl Marx: „Zur Kritik der Politischen Oekonomie. Berlin 1859“, p. 3.（卡尔·马克思：《政治经济学批判》，柏林，1859 年，第 3 页。）\n[^c1n2]: “Desire implies want; it is the appetite of the mind, and as natural as hunger to the body... the greatest number (of things) have their value from supplying the wants of the mind...” Nicholas Barbon: „A Discourse on coining the new money lighter, in answer to Mr. Locke’s Considerations etc. London 1696“, p. 2, 3.（「欲望意味着匮乏；它是心灵的食欲，正如饥饿之于身体一样自然……大多数（事物）的价值都来自满足心灵的需要……」——尼古拉斯·巴本：《论铸造较轻的新币，答洛克先生的〈思考〉等》，伦敦，1696 年，第 2、3 页。）\n[^c1n3]: “Things have an intrinsick vertue (dieß bei Barbon die specifische Bezeichnung für Gebrauchswerth), which in all places have the same vertue; as the loadstone to attract iron” (l. c. p. 6).（「事物具有一种内在的德性（在巴本那里这是使用价值的专门名称），它在一切地方都具有同样的效力；例如磁石吸引铁。」同上，第 6 页。）磁石吸引铁的属性，只有当人们借助它发现了磁极性之后，才成为有用的。\n[^c1n4]: “The natural worth of anything consists in its fitness to supply the necessities, or serve the conveniences of human life.” (John Locke: „Some Considerations of the Consequences of the Lowering of Interest. 1691“ in „Works edit. Lond. 1777“, V. II, p. 28.)（「任何事物的自然价值在于它适合于满足人类生活的需要或便利。」——约翰·洛克：《论降低利息的后果》，1691 年，载《洛克著作集》，伦敦 1777 年版，第 II 卷第 28 页。）在 17 世纪，我们还常常在英国作家那里看到用「Worth」表示使用价值、用「Value」表示交换价值，这完全符合一种语言的旨趣——这种语言喜欢用日耳曼语词表达直接的事物，用罗曼语词表达{{经过反思的|reflectirte}}事物。\n[^c1n5]: 在市民社会中，盛行着这样一种{{法律拟制|fictio juris}}：每个人作为商品购买者都拥有百科全书式的商品知识。\n[^c1n6]: «La valeur consiste dans le rapport d’échange qui se trouve entre telle chose et telle autre, entre telle mesure d’une production et telle mesure d’une autre.» (Le Trosne: „De l’Intérêt Social“. Physiocrates, ed. Daire, Paris 1846, p. 889.)（「价值在于交换关系，这种关系存在于某一物与另一物之间，存在于某一生产量度与另一生产量度之间。」——勒特罗纳：《论社会利益》，载《重农学派》，迪尔编，巴黎 1846 年版，第 889 页。）\n[^c1n7]: “Nothing can have an intrinsick value” (N. Barbon, l. c. p. 6)，或者如巴特勒所说：“The value of a thing is just as much as it will bring.”（「没有任何东西能够具有内在价值」；「一物的价值，恰如它所换得的那样多。」）\n[^c1n8]: “One sort of wares are as good as another, if the value be equal.” “There is no difference or distinction in things of equal value... One hundred pounds worth of lead or iron, is of as great a value as one hundred pounds worth of silver and gold.” (N. Barbon, l. c. p. 53 u. 7.)（「只要价值相等，一种商品与另一种商品一样好。」「价值相等之物之间并无差别或区分……价值一百镑的铅或铁，与价值一百镑的金银具有同样大的价值。」）\n[^c1n9]: 今后我们使用「价值」一词而不加进一步规定时，所指的始终是交换价值。\n";
+/* ============ utils & storage ============ */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const el=(t,attrs={},html)=>{const e=document.createElement(t);for(const k in attrs){if(k==='class')e.className=attrs[k];else if(k==='dataset')Object.assign(e.dataset,attrs[k]);else e.setAttribute(k,attrs[k]);}if(html!=null)e.innerHTML=html;return e;};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=(p='x')=>p+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const now=()=>Date.now();
+function debounce(fn,ms=200){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms);};}
+function toast(msg,ms=1900){
+  const t=$('#toast'); if(!t)return;
+  t.textContent=msg;
+  t.classList.add('on');
+  clearTimeout(t._h);
+  t._h=setTimeout(()=>t.classList.remove('on'),ms);
+}
+function norm(s){return (s||'').replace(/\s+/g,'').replace(/[，。；：、（）()「」『』“”"'’‘!,.;:?！？\[\]]/g,'').toLowerCase();}
+function bigrams(s){const t=norm(s);const out=new Map();for(let i=0;i<t.length-1;i++){const g=t.slice(i,i+2);out.set(g,(out.get(g)||0)+1);}return out;}
+function sim(a,b){ // dice coefficient on bigrams, with length guard
+  if(!a||!b)return 0; const A=bigrams(a),B=bigrams(b); if(!A.size||!B.size)return 0;
+  let inter=0,tot=0; for(const [g,n] of A){tot+=n; const m=B.get(g); if(m)inter+=Math.min(n,m);} tot+=Array.from(B.values()).reduce((x,y)=>x+y,0);
+  return 2*inter/tot;
+}
+function fmtDate(ts){const d=new Date(ts);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;}
+function nativeBridge(){ return (window.Android && (window.Android.saveText || window.Android.pickMarkdown)) ? window.Android : null; }
+function download(name,text,type='text/markdown'){
+  if(nativeBridge() && window.Android.saveText){ try{ window.Android.saveText(name, text); return; }catch(e){} }
+  const b=new Blob([text],{type});const u=URL.createObjectURL(b);const a=el('a',{href:u,download:name});document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
+}
+function sha(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(16);}
+function clip(s,n=90){s=String(s||'').replace(/\s+/g,' ');return s.length>n?s.slice(0,n)+'…':s;}
+async function copyText(text){
+  text=String(text??'');
+  try{ if(window.Android && window.Android.copyText){ window.Android.copyText(text); return true; } }catch(e){}
+  try{ if(navigator.clipboard && (window.isSecureContext || location.protocol==='https:')){ await navigator.clipboard.writeText(text); return true; } }catch(e){}
+  try{
+    const ta=document.createElement('textarea'); ta.value=text; ta.setAttribute('readonly','');
+    ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,text.length);
+    const ok=document.execCommand('copy'); ta.remove(); return ok;
+  }catch(e){ return false; }
+}
+
+/* -------- IndexedDB kv store with localStorage fallback -------- */
+const DB=(()=>{
+  let dbp=null, ok=true;
+  function open(){
+    if(!dbp) dbp=new Promise((res,rej)=>{
+      if(!window.indexedDB){ok=false;return rej(new Error('no idb'));}
+      const r=indexedDB.open('scholium-offline',1);
+      r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');};
+      r.onsuccess=()=>res(r.result); r.onerror=()=>{ok=false;rej(r.error||new Error('idb'));};
+    });
+    return dbp;
+  }
+  async function tx(mode,fn){const d=await open();return new Promise((res,rej)=>{const t=d.transaction('kv',mode);const s=t.objectStore('kv');
+    const rq=fn(s); t.oncomplete=()=>res(rq&&rq.result); t.onerror=()=>rej(t.error);});}
+  const lsKey=k=>'scholium:'+k;
+  return {
+    async get(k){ try{return await tx('readonly',s=>s.get(k));}catch(e){ try{const v=localStorage.getItem(lsKey(k));return v?JSON.parse(v):undefined;}catch(_){return undefined;} } },
+    async set(k,v){ try{return await tx('readwrite',s=>s.put(v,k));}catch(e){ try{localStorage.setItem(lsKey(k),JSON.stringify(v));}catch(_){toast('存储失败：容量不足');} } },
+    async del(k){ try{return await tx('readwrite',s=>s.delete(k));}catch(e){ try{localStorage.removeItem(lsKey(k));}catch(_){} } }
+  };
+})();
+
+
+/* ============ markdown → structured paragraphs ============ */
+window.MD=(()=>{
+  function parseTable(lines){ // lines: header|sep|rows
+    const rows=lines.map(l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim()));
+    const head=rows[0], body=rows.slice(2);
+    const th=head.map(c=>`<th>${inline(c)}</th>`).join('');
+    const tb=body.map(r=>'<tr>'+r.map(c=>`<td>${inline(c)}</td>`).join('')+'</tr>').join('');
+    return `<table><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table>`;
+  }
+  const INLINE_RULES=[
+    [/`([^`]+)`/g,'<code>$1</code>'],
+    [/\*\*([^*]+)\*\*/g,'<strong>$1</strong>'],
+    [/\*(?!\s)([^*\n]+?)\*(?!\*)/g,'<em>$1</em>'],
+    [/(?<![A-Za-z0-9])_(?!\s)([^_\n]+?)_(?![A-Za-z0-9])/g,'<em>$1</em>'],
+    [/~~([^~]+)~~/g,'<del>$1</del>'],
+  ];
+  let FN={}; // current footnote map
+  let FNLABEL={};
+  let FNROLE={}; // footnote key -> 'original' | 'translation' | 'both' | null
+  let FNORIG={}; // paired original footnote map (same id under role: original)
+  let CUR_ROLE=null;
+  function inline(s){
+    s=String(s);
+    // <aside class="fn">…</aside> → 脚注按钮（正文内联脚注，本格式的主要脚注写法）
+    s=s.replace(/<aside class="fn">([\s\S]*?)<\/aside>/g, (m, body)=>{
+      let label='', inner=body.trim();
+      const mm=/^\*\*\s*([0-9]+\s*[）)\]]|\^?[0-9a-zA-Z]{1,4}\s*[）)])\s*\*\*/.exec(inner);
+      if(mm){ label=mm[1].replace(/\s+/g,''); inner=inner.slice(mm[0].length).trim(); }
+      const k='a'+(++inline._f);
+      FN[k]=inner; FNLABEL[k]=label.replace(/[）)]$/,''); FNROLE[k]=CUR_ROLE;
+      return `<button class="fnref" data-fn="${k}" title="脚注">${FNLABEL[k]||'注'}</button>`;
+    });
+    // 版面页码标记 [S. 12]
+    s=s.replace(/\[S\.\s*([0-9IVXLCivxlc]{1,6})\]/g,(m,n)=>`<span class="pgmark" title="原书页码">${n}</span>`);
+    // 页内锚点链接 #ann-12
+    s=s.replace(/\[([^\]]+)\]\(#([\w\-]+)\)/g,(m,t,id)=>`<a href="#${id}" class="jump" data-jump="${id}">${t}</a>`);
+    // inline footnote ^[...]
+    s=s.replace(/\^\[([^\]]*)\]/g,(m,t)=>{const k='inl'+(++inline._n);FN[k]=t;FNROLE[k]=CUR_ROLE;return `<button class="fnref" data-fn="${k}">${inline._n}</button>`;});
+    // footnote refs [^id]
+    s=s.replace(/\[\^([^\]]+)\]/g,(m,id)=>{
+      const k=id.trim();
+      const roleKey=(CUR_ROLE==='original' && (k in FNORIG)) ? ('orig:'+k) : k;
+      if(!(k in FN) && !(k in FNORIG)) FN[k]='(缺注)';
+      return `<button class="fnref" data-fn="${roleKey}">${fnLabel(k)}</button>`;
+    });
+    // page/citation markers [[p:12]] / [p:12] / [[¶12]]
+    s=s.replace(/\[\[(?:p:|¶)(\d+)\]\]|\[(?:p:|¶)(\d+)\]/g,(m,a,b)=>`<button class="cite" data-cite="${a||b}">¶${a||b}</button>`);
+    // links & images
+    s=s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g,'<img alt="$1" src="$2">');
+    s=s.replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+    for(const [re,rep] of INLINE_RULES) s=s.replace(re,rep);
+    // 行内原文对照：{{译文|原文}} / {{译文｜原文}} → 译文在上、原文以极小字居中在下
+    s=s.replace(/\{\{([^{}|｜\n]+?)[|｜]([^{}\n]+?)\}\}/g,(m,zh,de)=>`<ruby class="ryan"><rb>${zh}</rb><rt>${de}</rt></ruby>`);
+    s=s.replace(/--/g,'—');
+    return s;
+  }
+  inline._n=0; inline._f=0;
+  function fnLabel(k){const m=/^(\d+)$/.exec(k);return m?m[1]:k;}
+  function splitFootnotes(text){
+    // collect [^id]: ... definitions, tracking <!-- role: original|translation --> and optional {orig} / {trans} tags
+    const out=[];
+    const lines=text.replace(/\r/g,'').split('\n');
+    const fn={}, fnRole={}, fnOrig={}; let cur=null, curRole=null, curIsOrig=false;
+    for(const line of lines){
+      const rm=/^<!--\s*role\s*:\s*([a-zA-Z_]+)\s*-->\s*$/.exec(line);
+      if(rm){ cur=null; curRole=rm[1].toLowerCase(); out.push(line); continue; }
+      if(/^<!--\s*\/role\s*-->\s*$/.test(line)){ cur=null; curRole=null; out.push(line); continue; }
+      const m=/^\[\^([^\]]+)\]:\s*(.*)$/.exec(line);
+      if(m){
+        const id=m[1].trim();
+        let body=m[2].trim();
+        let role=curRole;
+        const tm=/^\s*\{(orig|original|trans|translation)\}\s*/i.exec(body);
+        if(tm){
+          const tag=tm[1].toLowerCase();
+          role=(tag==='orig'||tag==='original')?'original':'translation';
+          body=body.slice(tm[0].length);
+        } else if(/-orig$/i.test(id)){
+          role='original';
+        }
+        cur=id;
+        if(role==='original'){
+          curIsOrig=true;
+          const baseId=id.replace(/-orig$/i,'');
+          fnOrig[baseId]=body;
+          if(!(id in fn) && baseId!==id){ /* paired via baseId */ }
+          else if(!(id in fn)){ fnRole[id]='original'; }
+        } else {
+          curIsOrig=false;
+          fn[id]=body;
+          fnRole[id]=role||'translation';
+        }
+        continue;
+      }
+      if(cur && /^(\s{2,}|\t)\S/.test(line)){
+        if(curIsOrig){ const baseId=cur.replace(/-orig$/i,''); fnOrig[baseId]+=' '+line.trim(); }
+        else { fn[cur]+=' '+line.trim(); }
+        continue;
+      }
+      cur=null; curIsOrig=false; out.push(line);
+    }
+    return {text:out.join('\n'), fn, fnRole, fnOrig};
+  }
+  function parse(mdText){
+    const {text,fn,fnRole,fnOrig}=splitFootnotes(mdText);
+    FN=Object.assign({},fn); FNLABEL={}; FNROLE=Object.assign({},fnRole); FNORIG=Object.assign({},fnOrig);
+    inline._n=0; inline._f=0; CUR_ROLE=null;
+    let title='', blocks=[]; const lines=text.split('\n');
+    let i=0, para=[]; let bufId=0;
+    const flush=()=>{
+      if(!para.length)return;
+      let raw=para.join(' ').trim(); para=[];
+      if(!raw)return;
+      let oid=null; const im=/\s*\{#([\w.\-]+)\}\s*$/.exec(raw);
+      if(im){ oid=im[1]; raw=raw.slice(0,im.index).trim(); }
+      const b={k:'p', html:inline(raw), raw, src:raw, role:CUR_ROLE};
+      if(oid) b.oid=oid;
+      blocks.push(b);
+    };
+    function heading(lvl,txt){
+      let anchor=null;
+      const am=/<a id="([^"]+)"><\/a>\s*$/.exec(txt);
+      if(am){ anchor=am[1]; txt=txt.slice(0,am.index); }
+      const pm=/\s*\{#([\w-]+)\}\s*$/.exec(txt);
+      if(pm){ anchor=anchor||pm[1]; txt=txt.slice(0,pm.index); }
+      const t=txt.replace(/\s*\[\[p:\d+\]\]\s*$/,'').trim();
+      const hb={k:'h', level:lvl, html:inline(t), raw:t, src:'#'.repeat(lvl)+' '+txt.trim()};
+      if(anchor) hb.anchor=anchor;
+      hb.role=CUR_ROLE;
+      blocks.push(hb);
+    }
+    let pendingAnchor=null;
+    let pendingFor=null;
+    while(i<lines.length){
+      const line=lines[i];
+      const rm=/^<!--\s*role\s*:\s*([a-zA-Z_]+)\s*-->\s*$/.exec(line);
+      if(rm){ flush(); CUR_ROLE=rm[1].toLowerCase(); i++; continue; }
+      if(/^<!--\s*\/role\s*-->\s*$/.test(line)){ flush(); CUR_ROLE=null; i++; continue; }
+      const fm=/^<!--\s*for\s*:\s*#?([\w.\-]+)\s*-->\s*$/.exec(line);
+      if(fm){ flush(); pendingFor=fm[1]; i++; continue; }
+      if(/^<a id="[\w-]+"([^>]*)><\/a>\s*$/.test(line)){
+        flush();
+        const am=/^<a id="([^"]+)"([^>]*)><\/a>\s*$/.exec(line.trim());
+        pendingAnchor=am?am[1]:/id="([^"]+)"/.exec(line)[1];
+        const dm=am?/data-for="([^"]+)"/.exec(am[2]||''):null;
+        if(dm) pendingFor=dm[1];
+        i++; continue;
+      }
+      if(/^\s*$/.test(line)){flush();i++;continue;}
+      if(/^```/.test(line)){ // code fence
+        flush(); let code=[]; i++; while(i<lines.length && !/^```/.test(lines[i])){code.push(lines[i]);i++;} i++;
+        blocks.push({k:'code', html:`<pre><code>${esc(code.join('\n'))}</code></pre>`, raw:code.join('\n'), src:'```\n'+code.join('\n')+'\n```'}); continue;
+      }
+      if(/^#{1,6}\s+/.test(line)){
+        flush(); const m=/^(#{1,6})\s+(.*)$/.exec(line); heading(m[1].length,m[2]); blocks[blocks.length-1].src=line; i++; continue;
+      }
+      if(/^(---|\*\*\*|___)\s*$/.test(line)){
+        // table separator check below; else hr
+        flush(); blocks.push({k:'hr', src:line}); i++; continue;
+      }
+      if(/^\s*\|.*\|\s*$/.test(line) && /^\s*\|[\s:\-|]+\|\s*$/.test(lines[i+1]||'')){
+        flush(); const tbl=[]; while(i<lines.length && /^\s*\|.*\|\s*$/.test(lines[i])){tbl.push(lines[i]);i++;}
+        blocks.push({k:'html', html:parseTable(tbl), raw:tbl.join('\n'), src:tbl.join('\n')}); continue;
+      }
+      if(/^>\s?/.test(line)){
+        flush(); const q=[]; while(i<lines.length && /^>\s?/.test(lines[i])){q.push(lines[i].replace(/^>\s?/,''));i++;}
+        const head=/^\*\*\s*\[?笺注\s*([0-9]+)\s*(?:[·・]([^\]]*))?\]?\s*(.+?)\s*\*\*\s*$/.exec(q[0]||'')
+                || /^\[!scholia\]\s*#?([0-9]+)\s*(?:[·・|]([^\n]*?))?(?:[·・|]\s*(.*))?$/.exec(q[0]||'');
+        if(head){
+          const num=head[1], tags=(head[2]||'').split(/[·・]/).map(x=>x.trim()).filter(Boolean), title=head[3].trim();
+          const rest=q.slice(1);
+          const secs=[]; let cur=null;
+          for(const ln of rest){
+            if(!ln.trim()) continue;
+            const sm=/^\*{0,2}\s*【([^】]+)】\s*\*{0,2}\s*[:：]?\s*(.*)$/.exec(ln) || /^\*\*([^*]{2,14})\*\*\s*[:：]?\s*(.*)$/.exec(ln);
+            if(sm){ cur={label:sm[1].trim(), lines:[sm[2]||'']}; secs.push(cur); }
+            else if(cur){ cur.lines.push(ln); }
+            else { cur={label:'', lines:[ln]}; secs.push(cur); }
+          }
+          const b={k:'ann', num, tags, title, raw:q.join(' '),
+                   sections:secs.map(x=>({label:x.label, html:inline(x.lines.join(' '))})),
+                   html:'', src:q.map(x=>'> '+x).join('\n')};
+          if(pendingAnchor){ b.anchor=pendingAnchor; pendingAnchor=null; }
+          if(pendingFor){ b.for=pendingFor; pendingFor=null; }
+          blocks.push(b); continue;
+        }
+        const qb={k:'quote', html:q.map(x=>`<p>${inline(x)}</p>`).join(''), raw:q.join(' '), src:q.map(x=>'> '+x).join('\n')};
+        if(pendingAnchor){ qb.anchor=pendingAnchor; pendingAnchor=null; }
+        blocks.push(qb); continue;
+      }
+      if(/^\s*([-*+]|\d+\.)\s+/.test(line)){
+        flush(); const ordered=/^\s*\d+\.\s+/.test(line); const items=[]; const srcs=[]; 
+        while(i<lines.length && /^\s*([-*+]|\d+\.)\s+/.test(lines[i])){
+          srcs.push(lines[i]); let t=lines[i].replace(/^\s*([-*+]|\d+\.)\s+/,''); i++;
+          while(i<lines.length && /^\s{2,}\S/.test(lines[i]) && !/^\s*([-*+]|\d+\.)\s+/.test(lines[i])){t+=' '+lines[i].trim();i++;}
+          items.push(`<li>${inline(t)}</li>`);
+        }
+        blocks.push({k:'list', html:`<${ordered?'ol':'ul'}>${items.join('')}</${ordered?'ol':'ul'}>`, raw:items.join(' '), src:srcs.join('\n')}); continue;
+      }
+      if(/^\s*<div|<section|<\/?table|<\/?figure/i.test(line)){ flush(); blocks.push({k:'html',html:line,raw:line,src:line}); i++; continue; }
+      para.push(line.trim()); i++;
+    }
+    flush();
+    return {blocks, fn:FN, fnLabel:FNLABEL, fnRole:FNROLE, fnOrig:FNORIG, rawFn:fn};
+  }
+  return {parse, inline};
+})();
+
+
+/* ============ state & persistence ============ */
+const S={
+  books:[],            // [{id,title,author,createdAt,updatedAt,chars,paras,words,progress}]
+  cur:null,            // {meta, parsed, versions:[{id,title,parsed}]}
+  scholia:{},          // bookId -> [scholium]
+  chats:{},            // bookId -> [{role,text,ts,quote}]
+  settings:{theme:'paper',fs:17,lh:1.88,wrap:'68',bi:'both',immersive:false,showNums:true,showRuby:true,rubyFit:true,
+            ai:{provider:'mock',baseUrl:'https://api.deepseek.com/v1',key:'',model:'deepseek-chat',effort:'medium',temperature:0.3}},
+  gloss:[],            // personal glossary additions
+  view:{align:true, current:'main', showPair:true},
+};
+const DEF={};
+
+async function loadState(){
+  const st=await DB.get('settings'); Object.assign(S.settings, st||{});
+  if(S.settings.ai) S.settings.ai=Object.assign({provider:'mock',baseUrl:'https://api.deepseek.com/v1',key:'',model:'deepseek-chat',effort:'medium',temperature:0.3},S.settings.ai);
+  S.books=await DB.get('books')||[];
+  S.gloss=await DB.get('gloss')||[];
+  S.scholia=await DB.get('scholia')||{};
+  S.chats=await DB.get('chats')||{};
+  S.view=Object.assign({align:true,current:'main',showPair:true}, await DB.get('view')||{});
+}
+const saveSettings=debounce(()=>DB.set('settings',S.settings),300);
+const saveView=debounce(()=>DB.set('view',S.view),200);
+const saveGloss=debounce(()=>{DB.set('gloss',S.gloss); scheduleAutoBackup();},200);
+const saveScholia=debounce(()=>{DB.set('scholia',S.scholia); scheduleAutoBackup();},250);
+const saveChats=debounce(()=>DB.set('chats',S.chats),250);
+const saveBooksMeta=debounce(()=>DB.set('books',S.books),300);
+
+let backupT=0, backupBusy=false, backupAgain=false, backupForce=false;
+function scheduleAutoBackup(force){
+  if(!(window.Android && window.Android.saveBackup)) return;
+  if(force) backupForce=true;
+  clearTimeout(backupT);
+  backupT=setTimeout(()=>autoBackupNow(),900);
+}
+async function collectBackup(){
+  const bookData={};
+  for(const b of S.books||[]){
+    try{ const raw=await DB.get('book:'+b.id); if(raw) bookData[b.id]=raw; }catch(e){}
+  }
+  return {v:1,ts:now(),books:S.books,bookData,scholia:S.scholia||{},settings:S.settings||{},chats:S.chats||{}};
+}
+async function autoBackupNow(force){
+  if(!(window.Android && window.Android.saveBackup)) return;
+  const allowEmpty=!!force || backupForce;
+  backupForce=false;
+  if(!allowEmpty && (!S.books || !S.books.length)) return;
+  if(backupBusy){ backupAgain=true; return; }
+  backupBusy=true;
+  try{
+    const payload=await collectBackup();
+    window.Android.saveBackup(JSON.stringify(payload));
+  }catch(e){}
+  finally{
+    backupBusy=false;
+    if(backupAgain){ backupAgain=false; scheduleAutoBackup(allowEmpty); }
+  }
+}
+async function restoreBackupPayload(p){
+  if(!p || !Array.isArray(p.books)) throw new Error('备份内容无效');
+  for(const [id,book] of Object.entries(p.bookData||{})) await DB.set('book:'+id,book);
+  await DB.set('books',p.books);
+  if(p.scholia) await DB.set('scholia',p.scholia);
+  if(p.settings) await DB.set('settings',p.settings);
+  if(p.chats) await DB.set('chats',p.chats);
+  if(p.gloss) await DB.set('gloss',p.gloss);
+  await loadState();
+  applySettings();
+  renderShelf(); renderNotesPanel();
+}
+async function restoreBackupIfNeeded(){
+  if(!(window.Android && window.Android.loadBackup)) return false;
+  if(S.books && S.books.length) return false;
+  let raw='';
+  try{ raw=window.Android.loadBackup()||''; }catch(e){ return false; }
+  if(!raw) return false;
+  let p; try{ p=JSON.parse(raw); }catch(e){ return false; }
+  if(!p || !Array.isArray(p.books) || !p.books.length) return false;
+  try{ await restoreBackupPayload(p); return true; }catch(e){ return false; }
+}
+async function restoreBackupFromText(text){
+  let p; try{ p=JSON.parse(String(text||'')); }catch(e){ throw new Error('不是有效的 JSON 备份文件'); }
+  await restoreBackupPayload(p);
+}
+window.__androidRetryRestore=async function(){
+  if(S.books && S.books.length) return;
+  const ok=await restoreBackupIfNeeded();
+  if(ok) setTimeout(()=>toast('已从备份恢复书架与笔记'),300);
+};
+
+/* ---------- md → structure ---------- */
+function buildParsed(md, fallbackTitle='未命名'){
+  const {blocks, fn, fnLabel, fnRole, fnOrig}=MD.parse(md);
+  let title=fallbackTitle, author='';
+  const fm=/^---\n([\s\S]+?)\n---\n/.exec(md);
+  if(fm){ for(const l of fm[1].split('\n')){ const m=/^(\w+)\s*:\s*(.+)$/.exec(l); if(!m)continue;
+      if(/^(title|标题)$/i.test(m[1]))title=m[2].trim(); if(/^(author|作者)$/i.test(m[1]))author=m[2].trim(); } }
+  const paras=[], toc=[]; let n=0, section=0;
+  blocks.forEach((b,i)=>{
+    if(b.k==='h'){
+      toc.push({level:b.level,title:b.raw,pid:null,anchor:b.anchor||null,idx:i,section});
+      section++;
+    } else if(b.k!=='hr'){
+      b.pid='p'+(++n); b.sec=section; paras.push(b);
+    } else b.sec=section;
+  });
+  // 双语：按 role + 段落 id 建索引
+  const origById=new Map(), transById=new Map();
+  blocks.forEach(b=>{ if(b.oid){ if(b.role==='original') origById.set(b.oid,b); else if(b.role==='translation') transById.set(b.oid,b); } });
+  const bilingual = origById.size>0 && transById.size>0;
+  // attach nearest following paragraph pid (same role when bilingual) to toc entries
+  blocks.forEach((b,i)=>{
+    if(b.k!=='h')return;
+    const t=toc.find(x=>x.idx===i);
+    const next=blocks.slice(i+1).find(x=>x.pid && (!bilingual || b.role!=='original' ? x.role!=='original' : x.role==='original'));
+    t.pid=next?next.pid:null;
+  });
+  if(title==='未命名' && toc.length && toc[0].level===1) title=toc[0].title;
+  const words=blocks.reduce((a,b)=>a+((b.raw||'').length),0);
+  // TOC：双语时只取译文侧（或无 role 的）标题，避免重复
+  const tocOut = bilingual ? toc.filter(t=>{ const b=t.idx!=null?blocks[t.idx]:null; return !b || b.role!=='original'; }) : toc;
+  return {blocks,fn,fnLabel:fnLabel||{},fnRole:fnRole||{},fnOrig:fnOrig||{},paras,toc:tocOut,title,author,chars:md.length,words,
+          origById,transById,bilingual};
+}
+
+/* ---------- import ---------- */
+async function importMarkdown(md,name){
+  md=String(md??'');
+  name=String(name||'未命名.md');
+  const parsed=buildParsed(md,name.replace(/\.(md|markdown|txt)$/i,''));
+  let id='b'+sha(parsed.title+md.length+md.slice(0,200));
+  // 同名/同内容再次导入时也作为新条目加入，避免与内置示例或已导入条目 id 冲突导致没有新增
+  if(S.books.some(b=>b.id===id) || (await DB.get('book:'+id))) id=id+'-'+now().toString(36);
+  const meta={id,title:parsed.title,author:parsed.author,createdAt:now(),updatedAt:now(),
+    chars:parsed.chars,paras:parsed.paras.length,sections:parsed.toc.length,words:parsed.words};
+  await DB.set('book:'+id,{meta,md,parsed:{title:parsed.title},versions:[]});
+  const ex=S.books.findIndex(b=>b.id===id);
+  if(ex>=0)S.books[ex]=Object.assign(S.books[ex],meta); else S.books.unshift(meta);
+  await DB.set('books',S.books);
+  scheduleAutoBackup();
+  return id;
+}
+async function loadBook(id){
+  const raw=await DB.get('book:'+id); if(!raw) return null;
+  const parsed=buildParsed(raw.md, raw.meta.title);
+  return {meta:raw.meta, md:raw.md, parsed, raw};
+}
+
+
+/* ============ reader: render, toc, search, settings, fn, citations ============ */
+const R={paraEl:new Map(), selEl:new Map(), paraIndex:[], curSec:-1, stack:[], origOpen:new Set()};
+
+function setBi(mode){ S.settings.bi=mode; saveSettings(); if(S.cur) renderBook(); }
+
+const ALL_THEMES=['paper','white','sepia','green','rose','mist','sand','dusk','umber','dark','night'];
+const DARK_THEMES=['dusk','umber','dark','night'];
+const THEME_BG={paper:'#fbf9f4',white:'#ffffff',sepia:'#faf4e5',green:'#e9f4ea',rose:'#fdeeee',mist:'#dce5ea',sand:'#e8dfd0',dusk:'#23272e',umber:'#2a2520',dark:'#0c1727',night:'#000000'};
+function effectiveTheme(){
+  const s=S.settings;
+  if(ALL_THEMES.includes(s.theme)) return s.theme;
+  return 'paper';
+}
+function applySettings(){
+  const s=S.settings;
+  if(!ALL_THEMES.includes(s.theme)) s.theme='paper';
+  const th=effectiveTheme();
+  const isDark=DARK_THEMES.includes(th);
+  document.documentElement.dataset.theme=th;
+  document.documentElement.style.colorScheme=isDark?'dark':'light';   // 阻止浏览器/WebView 自作主张反色
+  try{ window.Android && window.Android.setTheme && window.Android.setTheme(THEME_BG[th]||'#fbf9f4', isDark); }catch(e){}
+  const r=document.documentElement.style;
+  r.setProperty('--guide-size', Math.max(14, Math.min(30, Number(s.fs)||17))+'px');
+  r.setProperty('--guide-leading', String(s.lh||1.88));
+  document.body.classList.toggle('wide', s.wrap==='full');
+  document.body.classList.toggle('immersive', !!s.immersive);
+  document.body.classList.toggle('nonums', !s.showNums);
+  document.body.classList.toggle('noruby', s.showRuby===false);
+  document.body.classList.toggle('norubyfit', s.rubyFit===false);
+  $$('#set-theme button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.theme===th));
+  $$('#set-wrap button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.wrap===s.wrap));
+  $$('#set-lh button').forEach(b=>b.setAttribute('aria-pressed', Number(b.dataset.lh)===Number(s.lh)));
+  const rv=$('#set-ruby'); if(rv) rv.setAttribute('aria-pressed',s.showRuby!==false);
+  const rf=$('#set-ruby-fit'); if(rf) rf.setAttribute('aria-pressed',s.rubyFit!==false);
+  const nv=$('#set-nums'); if(nv) nv.setAttribute('aria-pressed',!!s.showNums);
+  const fv=$('#fsVal'); if(fv) fv.textContent=String(s.fs);
+  saveSettings();
+}
+function setPalette(name){
+  if(ALL_THEMES.includes(name)) S.settings.theme=name;
+  applySettings();
+}
+
+function currentVersion(){ const c=S.cur; if(!c)return null; return {id:'main',title:'主版本',parsed:c.parsed}; }
+
+function makeAnnCard(b, mounted){
+  const selPid=b.anchor||('ann-'+b.num);
+  const box=el('aside',{class:'anncard collapsed selblock'+(mounted?' mounted':''),id:b.anchor||('ann-'+b.num),'data-num':b.num,'data-pid':selPid});
+  if(b.for) box.dataset.for=b.for;
+  const tags=(b.tags||[]).map(t=>`<span class="anntag">${esc(t)}</span>`).join('');
+  box.innerHTML=`<div class="annh" role="button" tabindex="0" aria-expanded="false">
+      <div class="annh-top"><div class="annh-tags"><span class="annno">笺注 ${esc(b.num)}</span>${tags}</div><span class="annfold" aria-hidden="true">+</span></div>
+      <div class="anntitle">${MD.inline(b.title)}</div>
+    </div>
+    <div class="annbody stext">${b.sections.map(sec=>`<div class="annsec">${sec.label?`<span class="annlab">${esc(sec.label)}</span>`:''}<div class="anntext">${sec.html}</div></div>`).join('')}</div>
+    <div class="gutter"></div>`;
+  const hdr=box.querySelector('.annh');
+  const foldMark=box.querySelector('.annfold');
+  const toggleAnn=e=>{
+    if(e && e.target && e.target.closest('a')) return;
+    const sel=getSelection(); if(sel && !sel.isCollapsed) return;
+    if(e) e.stopPropagation();
+    const collapsed=box.classList.toggle('collapsed');
+    foldMark.textContent=collapsed?'+':'−';
+    hdr.setAttribute('aria-expanded',String(!collapsed));
+  };
+  hdr.addEventListener('click', toggleAnn);
+  hdr.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggleAnn(e); } });
+  R.selEl.set(selPid, box);
+  return box;
+}
+
+function renderBook(){
+  const c=S.cur; if(!c)return;
+  const v=currentVersion(); const p=v.parsed;
+  R.paraEl.clear(); R.selEl.clear(); R.paraIndex=[]; R.curSec=-1;
+  const stage=$('#stage'); stage.innerHTML=''; const doc=el('div',{class:'doc'});
+  stage.appendChild(doc);
+  let hIdx=0, pnum=0;
+  const BI=!!p.bilingual, BIMODE=S.settings.bi||'both';
+  const biSeg=$('#biSeg'); if(biSeg) biSeg.classList.toggle('hide',!BI);
+  $$('#biSeg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.bi===BIMODE));
+
+  // 依据 for / data-for 把笺注挂载到对应段落正下方（跨原文/译文共享 id）
+  const visible=p.blocks.filter(b=>{
+    if(b.k==='ann' && b.for) return true;
+    if(b.role==='original' && BI && BIMODE!=='orig') return false;
+    if(b.role!=='original' && BI && BIMODE==='orig') return false;
+    return true;
+  });
+  const targetKeys=new Set();
+  for(const b of visible){
+    if(b.k==='h'){ if(b.anchor) targetKeys.add(b.anchor); continue; }
+    if(b.k==='ann'||b.k==='hr') continue;
+    if(b.oid) targetKeys.add(b.oid);
+    if(b.pid) targetKeys.add(b.pid);
+  }
+  const mountedMap=new Map(), mountedSet=new Set();
+  for(const b of visible){
+    if(b.k==='ann' && b.for && targetKeys.has(b.for)){
+      if(!mountedMap.has(b.for)) mountedMap.set(b.for,[]);
+      mountedMap.get(b.for).push(b); mountedSet.add(b);
+    }
+  }
+  const mountAfter=keys=>{
+    const done=new Set();
+    for(const k of keys){
+      if(!k) continue;
+      const arr=mountedMap.get(k); if(!arr) continue;
+      for(const ann of arr){ if(done.has(ann)) continue; done.add(ann); doc.appendChild(makeAnnCard(ann,true)); }
+    }
+  };
+
+  for(const b of visible){
+    if(mountedSet.has(b)) continue;
+    if(b.k==='h'){
+      const hid=b.anchor||('h'+(hIdx++));
+      const h=el('h'+Math.min(6,Math.max(1,b.level)),{class:'hblock',id:hid},MD.inline(b.raw));
+      h.dataset.level=b.level; h.dataset.title=b.raw; if(b.anchor) h.dataset.anchor=b.anchor; doc.appendChild(h);
+      mountAfter([b.anchor]);
+    } else if(b.k==='hr'){ doc.appendChild(el('hr')); }
+    else if(b.k==='ann'){
+      doc.appendChild(makeAnnCard(b,false));
+    }
+    else {
+      const pid=b.pid||('x'+(pnum++));
+      const w=el('div',{class:'para selblock','data-pid':pid,id:pid});
+      const num=el('span',{class:'pnum'},String(pnum).replace(/^0+$/,'')||'1');
+      num.textContent=String(++pnum===0?'':pnum);
+      const txt=el('span',{class:'ptext stext'}, b.html||'');
+      const gut=el('div',{class:'gutter'});
+      w.appendChild(num); w.appendChild(txt);
+      if(BI && BIMODE==='both' && b.role!=='original' && b.oid){
+        const o=p.origById.get(b.oid);
+        const open=R.origOpen.has(b.oid);
+        const ob=el('button',{class:'origbtn'+(o?'':' missing'),'aria-expanded':String(open)},
+          (o? (open?'原文 ▾':'原文 ▸') : '原文缺'));
+        const makeOrigEl=ov=>{
+          const od=el('div',{class:'orig'}, ov.html);
+          od.dataset.oid=b.oid;
+          const rawText=od.textContent||'';
+          const cp=el('button',{class:'origcopy','title':'复制原文'},'复制');
+          cp.onclick=e=>{ e.stopPropagation(); copyText(rawText).then(ok=>toast(ok?'已复制原文':'复制失败')); };
+          od.appendChild(cp);
+          return od;
+        };
+        ob.onclick=e=>{ e.stopPropagation(); if(!o)return;
+          const ex=w.querySelector('.orig');
+          if(ex){ ex.remove(); R.origOpen.delete(b.oid); ob.textContent='原文 ▸'; ob.setAttribute('aria-expanded','false'); }
+          else{ const od=makeOrigEl(o); ob.after(od);
+                R.origOpen.add(b.oid); ob.textContent='原文 ▾'; ob.setAttribute('aria-expanded','true'); }
+        };
+        w.appendChild(ob);
+        if(o && open){ const od=makeOrigEl(o); ob.after(od); }
+      }
+      w.appendChild(gut);
+      if(b.k!=='p' && b.k!=='html'){ txt.classList.add('blk-'+b.k); }
+      doc.appendChild(w);
+      R.paraEl.set(pid,w); R.paraIndex.push(pid);
+      b._el=w;
+      mountAfter([b.oid,b.pid]);
+    }
+  }
+  renderFootnotes(p);
+  renderScholiaAll();
+  bindInline();
+  buildTOC(p);
+  restorePos();
+  requestAnimationFrame(()=>updateProgressBar());
+}
+
+function renderFootnotes(p){
+  const BI=!!p.bilingual, BIMODE=S.settings.bi||'both';
+  const fn=p.fn||{}, fnOrig=p.fnOrig||{};
+  const allKeys=[];
+  const seen=new Set();
+  for(const k of Object.keys(fn)){ if(k[0]==='a') continue; seen.add(k); allKeys.push(k); }
+  for(const k of Object.keys(fnOrig)){ if(!seen.has(k)){ seen.add(k); allKeys.push(k); } }
+  const items=[];
+  for(const k of allKeys){
+    const transTxt=fn[k], origTxt=fnOrig[k];
+    if(BI && BIMODE==='orig'){
+      if(origTxt!=null) items.push({k, html:`<div class="fn-orig-only">${MD.inline(origTxt)}</div>`});
+    } else if(BI && BIMODE==='trans'){
+      if(transTxt!=null) items.push({k, html:`<div>${MD.inline(transTxt)}</div>`});
+    } else {
+      let body='';
+      if(transTxt!=null) body+=`<div>${MD.inline(transTxt)}</div>`;
+      if(origTxt!=null) body+=`<div class="fn-orig">${MD.inline(origTxt)}</div>`;
+      if(body) items.push({k, html:body});
+    }
+  }
+  if(!items.length) return;
+  const box=el('section',{class:'fnbox collapsed',id:'fnbox'});
+  box.innerHTML=`<div class="fnhd" role="button" tabindex="0" aria-expanded="false">
+      <span>脚注与尾注（${items.length}）</span><span class="fnfold" aria-hidden="true">+</span>
+    </div>
+    <dl class="fndl">${items.map(it=>`<dt id="fn-${esc(it.k)}">${esc(it.k)}</dt><dd>${it.html}</dd>`).join('')}</dl>`;
+  const hdr=box.querySelector('.fnhd');
+  const fold=box.querySelector('.fnfold');
+  const toggleFn=e=>{
+    if(e) e.stopPropagation();
+    const collapsed=box.classList.toggle('collapsed');
+    fold.textContent=collapsed?'+':'−';
+    hdr.setAttribute('aria-expanded',String(!collapsed));
+  };
+  hdr.addEventListener('click', toggleFn);
+  hdr.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggleFn(e); } });
+  $('#stage').appendChild(box);
+}
+
+function bindInline(){
+  $$('.fnref').forEach(b=>b.onclick=e=>{e.stopPropagation();showFn(b.dataset.fn,b);});
+  $$('.cite').forEach(b=>b.onclick=()=>jumpCitation(b.dataset.cite));
+  $$('a.jump').forEach(a=>a.onclick=e=>{ e.preventDefault(); const t=document.getElementById(a.dataset.jump); if(!t)return;
+    const p=document.getElementById('fnpop'); if(p) p.classList.remove('on');
+    if(t.classList.contains('anncard') && t.classList.contains('collapsed')){
+      t.classList.remove('collapsed');
+      const fm=t.querySelector('.annfold'); if(fm) fm.textContent='−';
+      const hd=t.querySelector('.annh'); if(hd) hd.setAttribute('aria-expanded','true');
+    }
+    t.scrollIntoView({block:'center',behavior:'auto'}); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); });
+}
+function showFn(key,anchor){
+  const pop=$('#fnpop'); const p=currentVersion().parsed;
+  const BI=!!p.bilingual, BIMODE=S.settings.bi||'both';
+  const fn=p.fn||{}, fnOrig=p.fnOrig||{};
+  let baseKey=key, forceOrig=false;
+  if(key.startsWith('orig:')){ baseKey=key.slice(5); forceOrig=true; }
+  const transTxt=fn[baseKey], origTxt=fnOrig[baseKey];
+  let bodyHtml='';
+  if(forceOrig || (BI && BIMODE==='orig')){
+    const txt=origTxt!=null?origTxt:transTxt;
+    if(txt==null) return;
+    bodyHtml=`<div>${MD.inline(txt)}</div>`;
+  } else if(BI && BIMODE==='trans'){
+    const txt=transTxt!=null?transTxt:origTxt;
+    if(txt==null) return;
+    bodyHtml=`<div>${MD.inline(txt)}</div>`;
+  } else {
+    if(transTxt==null && origTxt==null) return;
+    if(transTxt!=null) bodyHtml+=`<div>${MD.inline(transTxt)}</div>`;
+    if(origTxt!=null) bodyHtml+=`<div class="fn-orig">${MD.inline(origTxt)}</div>`;
+  }
+  const lab=(p.fnLabel&&p.fnLabel[baseKey])||baseKey.replace(/^a/,'');
+  pop.innerHTML=`<div class="fnh"><span>脚注 ${esc(lab)}</span><button class="ghost" id="fnpop-close">✕</button></div><div class="fnbody">${bodyHtml}</div>`;
+  pop.classList.add('on');
+  const r=anchor.getBoundingClientRect();
+  const pw=pop.offsetWidth, ph=pop.offsetHeight, vw=window.innerWidth, vh=window.innerHeight, M=8;
+  let left=Math.max(M, Math.min(r.left-16, vw-pw-M));
+  let top=r.bottom+8;
+  if(top+ph>vh-M) top=Math.max(M, r.top-ph-8);          // 下方放不下就翻到上方
+  pop.style.left=left+'px'; pop.style.top=top+'px';      // position:fixed
+  $('#fnpop-close').onclick=()=>pop.classList.remove('on');
+  // 滚动时收起（只在大幅滚动时，避免点击引起的微小滚动误关）
+  if(pop._hd) window.removeEventListener('scroll',pop._hd);
+  const y0=window.scrollY;
+  pop._hd=()=>{ if(Math.abs(window.scrollY-y0)>32){ pop.classList.remove('on'); window.removeEventListener('scroll',pop._hd); pop._hd=null; } };
+  window.addEventListener('scroll',pop._hd,{passive:true});
+}
+function jumpCitation(n){
+  const target=R.paraEl.get('p'+n)||R.paraEl.get([...R.paraEl.keys()].find(k=>k.endsWith(String(n))));
+  if(!target){ toast('未找到 ¶'+n); return; }
+  R.stack.push({pid:target.dataset.pid,y:window.scrollY});
+  showBackBar();
+  target.scrollIntoView({block:'center',behavior:'auto'});
+  target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash');
+}
+function showBackBar(){}
+function hideBackBar(){}
+function goBack(){
+  const s=R.stack.pop(); if(!s){hideBackBar();return;}
+  window.scrollTo({top:s.y,behavior:'auto'});
+  const t=R.paraEl.get(s.pid); if(t){t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash');}
+  if(!R.stack.length)hideBackBar();
+}
+
+/* -------- TOC -------- */
+function buildTOC(p){
+  const box=$('#tocBox'); if(!box)return;
+  box.innerHTML='<ol class="toc">'+p.toc.map(t=>{
+    const lvl=Math.min(4,Math.max(1,t.level));
+    return `<li class="l${lvl}" data-pid="${t.pid||''}" data-anchor="${esc(t.anchor||'')}"><a href="#${esc(t.anchor||t.pid||'')}">${esc(t.title)}</a></li>`;
+  }).join('')+'</ol>';
+  box.querySelectorAll('a').forEach(a=>a.onclick=e=>{
+    e.preventDefault();
+    const li=a.parentElement;
+    const anc=li.dataset.anchor;
+    const h=(anc&&document.getElementById(anc)) || $$('#stage .hblock').find(x=>x.dataset.title===a.textContent);
+    if(h){ scrollToHeading(h); closeSide(); updateProgressBar(); return; }
+    const id=li.dataset.pid; const t=id&&R.paraEl.get(id);
+    if(t){ scrollToHeading(t); closeSide(); updateProgressBar(); }
+  });
+}
+
+/* -------- search -------- */
+let hits=[], hitI=-1, hitMarks=[];
+function doSearch(q){
+  clearSearch(); if(!q||q.length<2)return;
+  const ql=q.toLowerCase(); const stage=$('#stage');
+  const w=document.createTreeWalker(stage,NodeFilter.SHOW_TEXT,{acceptNode(n){
+    if(!n.nodeValue.trim())return NodeFilter.FILTER_REJECT;
+    if(n.parentElement.closest('button.ss'))return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT;}});
+  const nodes=[]; let n; while(n=w.nextNode())nodes.push(n);
+  for(const node of nodes){
+    const t=node.nodeValue, tl=t.toLowerCase(); let i=0, pos;
+    if(tl.indexOf(ql)<0)continue;
+    const frag=document.createDocumentFragment();
+    while((pos=tl.indexOf(ql,i))>-1){
+      frag.appendChild(document.createTextNode(t.slice(i,pos)));
+      const m=el('mark',{class:'hit'},t.slice(pos,pos+q.length)); frag.appendChild(m); hitMarks.push(m);
+      i=pos+q.length;
+    }
+    frag.appendChild(document.createTextNode(t.slice(i)));
+    node.parentNode.replaceChild(frag,node);
+  }
+  hits=hitMarks; hitI=hits.length?0:-1;
+  $('#searchCount').textContent=hits.length?('1/'+hits.length):'无结果';
+  if(hitI>=0)jumpHit(0);
+}
+function revealForHit(hitEl){
+  if(!hitEl) return;
+  const ann=hitEl.closest('.anncard.collapsed');
+  if(ann){
+    ann.classList.remove('collapsed');
+    const fm=ann.querySelector('.annfold'); if(fm) fm.textContent='−';
+    const hd=ann.querySelector('.annh'); if(hd) hd.setAttribute('aria-expanded','true');
+  }
+  const fnbox=hitEl.closest('.fnbox.collapsed');
+  if(fnbox){
+    fnbox.classList.remove('collapsed');
+    const fm=fnbox.querySelector('.fnfold'); if(fm) fm.textContent='−';
+    const hd=fnbox.querySelector('.fnhd'); if(hd) hd.setAttribute('aria-expanded','true');
+  }
+  const schol=hitEl.closest('.schol.collapsed');
+  if(schol){
+    schol.classList.remove('collapsed');
+  }
+}
+function jumpHit(i){
+  if(!hits.length)return; hitI=(i+hits.length)%hits.length;
+  hitMarks.forEach(m=>m.classList.remove('cur'));
+  const cur=hits[hitI];
+  revealForHit(cur);
+  cur.classList.add('cur');
+  cur.scrollIntoView({block:'center',behavior:'auto'});
+  $('#searchCount').textContent=(hitI+1)+'/'+hits.length;
+}
+function clearSearch(){ hitMarks.forEach(m=>{const p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);p.normalize&&p.normalize();}); hitMarks=[];hits=[];hitI=-1; $('#searchCount')&&($('#searchCount').textContent=''); }
+
+/* -------- position & progress -------- */
+let posT=0;
+function computeScrollPos(){
+  const top=window.scrollY;
+  let pid=null;
+  for(const [k,elm] of R.paraEl){
+    const et=elm.getBoundingClientRect().top+window.scrollY;
+    if(et<=top+120) pid=k; else break;
+  }
+  const total=Math.max(0, document.documentElement.scrollHeight-window.innerHeight);
+  const prog=total>0?Math.min(1,Math.max(0,top/total)):(top>0?1:0);
+  return {pid,y:top,prog,ts:now()};
+}
+function updatePosMemory(id,pos){
+  if(S.cur && S.cur.meta.id===id){ S.cur.meta.pos=pos; S.cur.meta.progress=pos.prog; }
+  const bm=S.books.find(b=>b.id===id);
+  if(bm){ bm.progress=pos.prog; bm.updatedAt=now(); }
+}
+async function persistPos(id,pos,immediateMeta){
+  try{
+    const raw=await DB.get('book:'+id);
+    if(raw){ raw.meta=raw.meta||{}; raw.meta.pos=pos; raw.meta.progress=pos.prog; raw.meta.updatedAt=now(); await DB.set('book:'+id,raw); }
+  }catch(e){}
+  if(immediateMeta){ try{ await DB.set('books',S.books); }catch(e){} }
+  else saveBooksMeta();
+}
+function savePos(){
+  if(!S.cur)return;
+  const id=S.cur.meta.id;
+  updatePosMemory(id, computeScrollPos());
+  clearTimeout(posT);
+  posT=setTimeout(()=>{ persistPos(id, computeScrollPos(), false); },350);
+}
+function flushPosNow(){
+  if(!S.cur) return Promise.resolve();
+  const id=S.cur.meta.id;
+  const pos=computeScrollPos();
+  updatePosMemory(id,pos);
+  clearTimeout(posT);
+  return persistPos(id,pos,true);
+}
+function restorePos(){
+  const pos=S.cur.meta.pos; if(!pos){ window.scrollTo(0,0); updateProgressBar(); return; }
+  requestAnimationFrame(()=>{
+    let y=0;
+    if(typeof pos.y==='number') y=pos.y;
+    else if(pos.pid&&R.paraEl.get(pos.pid)) y=(R.paraEl.get(pos.pid).getBoundingClientRect().top+window.scrollY)-80;
+    window.scrollTo({top:Math.max(0,y),behavior:'auto'});
+    updateProgressBar();
+  });
+}
+function getDocHeadings(){
+  return $$('#stage .hblock').filter(h=>h.offsetParent!==null);
+}
+function scrollToHeading(h){
+  if(!h) return;
+  const barH=S.settings.immersive?12:56;
+  const top=Math.max(0, Math.round(h.getBoundingClientRect().top + window.scrollY - barH));
+  window.scrollTo({top, behavior:'auto'});
+}
+function updateProgressBar(){
+  if(!S.cur)return;
+  const total=Math.max(0, document.documentElement.scrollHeight-window.innerHeight);
+  const prog=total>0?Math.min(1,Math.max(0,window.scrollY/total)):1;
+  const rng=$('#prog-range');
+  if(rng && !rng._drag){ rng.value=String(Math.round(prog*1000)); rng.style.setProperty('--pct',(prog*100).toFixed(2)+'%'); }
+  const pct=$('#prog-pct'); if(pct) pct.textContent=(prog*100).toFixed(1)+'%';
+  const y=window.scrollY+84; let curTitle='';
+  for(const h of getDocHeadings()){
+    const ht=h.getBoundingClientRect().top+window.scrollY;
+    if(ht<=y) curTitle=h.dataset.title||h.textContent.trim();
+    else break;
+  }
+  const ch=$('#prog-chap'); if(ch) ch.textContent=curTitle||S.cur.meta.title||'';
+}
+function onScroll(){
+  savePos();
+  updateProgressBar();
+  const y=window.scrollY+84; let curTitle='';
+  for(const h of getDocHeadings()){
+    const ht=h.getBoundingClientRect().top+window.scrollY;
+    if(ht<=y) curTitle=h.dataset.title||h.textContent.trim();
+    else break;
+  }
+  if(curTitle){ $$('#tocBox ol.toc li').forEach(li=>li.classList.toggle('cur',li.textContent.trim()===curTitle)); }
+}
+
+
+/* ============ 段下原地夹批（Scholia）：段落级 + 划词级 ============ */
+const COLORS={amber:'暖金',cinnabar:'朱砂',indigo:'黛青'};
+const KINDS=['划线','夹批','想法','摘录','疑问','假说','反例'];
+let SCOL=[]; // current book scholia (reference into S.scholia[bookId])
+
+function curScholia(){ const id=S.cur.meta.id; if(!S.scholia[id])S.scholia[id]=[]; SCOL=S.scholia[id]; return SCOL; }
+
+function renderScholiaAll(){
+  curScholia();
+  R.paraEl.forEach((pel,pid)=>{ renderGutter(pid); });
+  R.selEl.forEach((pel,pid)=>{ renderGutter(pid); });
+}
+function renderGutter(pid){
+  const pel=R.paraEl.get(pid)||R.selEl.get(pid); if(!pel)return;
+  const gut=pel.querySelector('.gutter'); if(!gut)return; gut.innerHTML='';
+  const list=SCOL.filter(s=>s.pid===pid).sort((a,b)=>a.ts-b.ts);
+  if(!list.length){ applyMarks(pid); return; }
+  const chips=el('div',{class:'row wrap'});
+  list.forEach((s,i)=>{
+    const c=el('button',{class:'gchip','data-color':s.color||'amber'},`<span class="sw"></span>${i+1}·${s.kind}${s.collapsed?' ▸':' ▾'}`);
+    c.onclick=()=>{ s.collapsed=!s.collapsed; saveScholia(); renderGutter(pid); };
+    chips.appendChild(c);
+  });
+  const allBtn=el('button',{class:'gchip'},'全部折叠');
+  allBtn.onclick=()=>{ const anyOpen=list.some(s=>!s.collapsed); list.forEach(s=>s.collapsed=anyOpen); saveScholia(); renderGutter(pid); };
+  chips.appendChild(allBtn);
+  gut.appendChild(chips);
+  list.forEach((s,i)=>{
+    const bare = !s.text;                    // 纯划线：只显示一个小 chip + 引文，不占整卡
+    if(bare){
+      const chip=el('button',{class:'gchip bare','data-color':s.color||'amber'},`<span class="sw"></span>划线${s.quote?'：「'+clip(s.quote,18)+'」':''}`);
+      chip.title='点击写想法'; chip.onclick=()=>editScholia(s,null);
+      gut.appendChild(chip);
+      return;
+    }
+    const card=el('div',{class:'schol'+(s.collapsed?' collapsed':''),'data-color':s.color||'amber','data-id':s.id});
+    card.innerHTML=`<div class="sh"><span class="k"><span class="chip-idx">${i+1}</span>${esc(s.kind)}</span>
+      <span>${fmtDate(s.ts)}</span><span class="grow"></span>${s.anchor?`<span class="badge note">段级</span>`:''}<span class="badge evi">个人笔记</span></div>
+      ${s.quote?`<blockquote class="q">${esc(clip(s.quote,160))}</blockquote>`:''}
+      <div class="body"><p>${esc(s.text||'（空）').replace(/\n/g,'</p><p>')}</p></div>
+      <div class="acts"><button data-act="edit">编辑</button><button data-act="quote" class="danger">删除</button></div>`;
+    card.querySelector('[data-act=edit]').onclick=()=>editScholia(s,card);
+    card.querySelector('[data-act=quote]').onclick=()=>{ if(confirm('删除这条夹批？')){ SCOL.splice(SCOL.indexOf(s),1); saveScholia(); renderScholiaAll(); renderNotesPanel(); } };
+    gut.appendChild(card);
+  });
+  applyMarks(pid);
+}
+function s__marks(pid){ return SCOL.some(s=>s.pid===pid && s.start>=0); }
+
+/* --- 划词高亮：把引文在段落文本中包 <mark> --- */
+function applyMarks(pid){
+  const pel=R.paraEl.get(pid)||R.selEl.get(pid); if(!pel)return;
+  const cont=pel.querySelector('.stext, .ptext'); if(!cont)return;
+  // reset previous marks
+  cont.querySelectorAll('mark.mark').forEach(m=>{const p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);p.normalize&&p.normalize();});
+  SCOL.filter(s=>s.pid===pid && s.start>=0 && s.end>s.start).forEach(s=>wrapRange(cont,s.start,s.end,{'data-id':s.id,'class':'mark c-'+(s.color||'amber')}));
+  cont.querySelectorAll('mark.mark').forEach(m=>{ m.onclick=e=>{ e.stopPropagation(); openHlBar(m); }; });
+}
+function textNodes(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const out=[];let n;while(n=w.nextNode())out.push(n);return out;}
+function wrapRange(cont,start,end,attrs){
+  let pos=0; const tns=textNodes(cont);
+  for(const tn of tns){
+    const len=tn.nodeValue.length, s=Math.max(start,pos), e=Math.min(end,pos+len);
+    if(s<e){
+      const node=tn.splitText(s-pos); node.splitText(e-s);
+      const m=el('mark',attrs); node.parentNode.replaceChild(m,node); m.appendChild(node);
+    }
+    pos+=len;
+  }
+}
+
+/* --- 选区 → 工具条 --- */
+let selInfo=null;
+function getSelectionInfo(){
+  const sel=getSelection(); if(!sel||sel.isCollapsed)return null;
+  const a=sel.anchorNode,b=sel.focusNode;
+  const pa=a.nodeType===1?a:a.parentElement, pb=b.nodeType===1?b:b.parentElement;
+  const pel=pa.closest('.selblock'), pel2=pb.closest('.selblock');
+  if(!pel||!pel2||pel!==pel2)return null;
+  const cont=pel.querySelector('.stext, .ptext');
+  if(!cont||!cont.contains(a)||!cont.contains(b))return null;
+  const range=sel.getRangeAt(0);
+  const pre=range.cloneRange(); pre.selectNodeContents(cont); pre.setEnd(range.startContainer,range.startOffset);
+  const start=pre.toString().length, end=start+sel.toString().length;
+  return {pid:pel.dataset.pid,start,end,quote:sel.toString()};
+}
+function showSelTool(){
+  const info=getSelectionInfo(); const t=$('#seltool');
+  if(!info){t.classList.remove('on');selInfo=null;return;}
+  selInfo=info;
+  const r=getSelection().getRangeAt(0).getBoundingClientRect();
+  t.style.left=Math.max(8,r.left+scrollX+r.width/2-140)+'px';
+  t.style.top=(r.top+scrollY-48)+'px'; t.classList.add('on');
+}
+function bindScholia(){
+  document.addEventListener('mouseup',()=>setTimeout(showSelTool,10));
+  document.addEventListener('pointerup',()=>setTimeout(showSelTool,10));
+  document.addEventListener('contextmenu',e=>{ if(e.target.closest('.stext,.ptext')) e.preventDefault(); });
+  document.addEventListener('selectionchange',()=>{const s=getSelection(); if(!s||s.isCollapsed){$('#seltool').classList.remove('on');return;}
+    clearTimeout(window._selT); window._selT=setTimeout(()=>{ if(getSelectionInfo())showSelTool(); },120);});
+  // 微信读书式：点颜色 = 直接划线（可不写想法）
+  $$('#seltool [data-color]').forEach(b=>b.onclick=()=>{
+    const info=selInfo||getSelectionInfo(); $('#seltool').classList.remove('on'); getSelection().removeAllRanges();
+    if(info) addHighlightOnly(info, b.dataset.color);
+  });
+  $('#tool-note').onclick=()=>{ const info=selInfo||getSelectionInfo(); $('#seltool').classList.remove('on'); getSelection().removeAllRanges();
+    if(info) openEditor({pid:info.pid,start:info.start,end:info.end,quote:info.quote,color:'amber',kind:'想法',text:''}); };
+  $('#tool-copy').onclick=()=>{ const info=selInfo||getSelectionInfo(); $('#seltool').classList.remove('on');
+    if(info) copyText(info.quote).then(ok=>toast(ok?'已复制':'复制失败')); };
+  $('#tool-para').onclick=()=>{ const info=selInfo||getSelectionInfo(); $('#seltool').classList.remove('on'); getSelection().removeAllRanges();
+    if(info) openEditor({pid:info.pid,start:-1,end:-1,quote:info.quote,color:'amber',kind:'夹批',text:''}); };
+  bindHighlightBar();
+}
+
+/* --- 只划线、不留笔记；点划线可补写想法 / 换色 / 撤销 --- */
+function addHighlightOnly(info,color){
+  curScholia().push({id:uid('s'),pid:info.pid,start:info.start,end:info.end,quote:info.quote,
+    color:color||'amber',kind:'划线',text:'',ts:now(),collapsed:true});
+  saveScholia(); renderGutter(info.pid); renderNotesPanel(); toast('已划线 · 点击可写想法');
+}
+let HL=null; // 当前操作的划线
+function openHlBar(markEl){
+  const id=markEl.dataset.id; const s=SCOL.find(x=>x.id===id); if(!s)return;
+  HL=s; const bar=$('#hlbar'); bar.classList.add('on');
+  const r=markEl.getBoundingClientRect();
+  bar.style.left=Math.max(8,Math.min(window.innerWidth-220, r.left+scrollX))+'px';
+  bar.style.top=(r.bottom+scrollY+8)+'px';
+}
+function closeHlBar(){ $('#hlbar').classList.remove('on'); HL=null; }
+function bindHighlightBar(){
+  $('#hl-note').onclick=()=>{ if(!HL)return; const s=HL; closeHlBar(); openEditor(Object.assign(s,{kind:s.kind==='划线'?'想法':s.kind})); };
+  $$('#hlbar [data-hlcolor]').forEach(b=>b.onclick=()=>{ if(!HL)return; HL.color=b.dataset.hlcolor; saveScholia(); renderGutter(HL.pid); renderNotesPanel(); closeHlBar(); toast('已换色'); });
+  $('#hl-copy').onclick=()=>{ if(HL) copyText(HL.quote||HL.text||'').then(ok=>toast(ok?'已复制':'复制失败')); closeHlBar(); };
+  $('#hl-del').onclick=()=>{ if(!HL)return; const s=HL; closeHlBar();
+    SCOL.splice(SCOL.indexOf(s),1); saveScholia(); renderGutter(s.pid); renderScholiaAll(); renderNotesPanel(); toast('已撤销划线'); };
+  document.addEventListener('mousedown',e=>{ if($('#hlbar').classList.contains('on') && !e.target.closest('#hlbar')) closeHlBar(); },true);
+}
+
+/* --- 编辑弹窗（含 IME 保护与未保存二次确认） --- */
+let editing=null, dirty=false, composing=false;
+function openEditor(data){
+  editing=data; dirty=false; composing=false;
+  const kind=(!data.kind||data.kind==='划线')?'想法':data.kind;
+  $('#ed-title').textContent=(data.id?'修订':'新建')+' · '+kind;
+  $('#ed-quote').textContent=data.quote?('「'+clip(data.quote,120)+'」'):'（段级夹批）';
+  $('#ed-text').value=data.text||'';
+  $$('#ed-kinds button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===kind));
+  $$('#ed-colors button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.color===(data.color||'amber')));
+  $('#editor').classList.add('on'); setTimeout(()=>$('#ed-text').focus(),40);
+}
+function closeEditor(force){
+  if(!force && dirty && $('#ed-text').value.trim() && !confirm('有未保存内容，按 Esc 会放弃。确定关闭？'))return;
+  $('#editor').classList.remove('on'); editing=null; dirty=false;
+}
+function saveEditor(){
+  if(!editing)return;
+  const text=$('#ed-text').value.trim();
+  if(!text){toast('夹批内容不能为空');return;}
+  const kind=$$('#ed-kinds button').find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.kind||'夹批';
+  const color=$$('#ed-colors button').find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.color||'amber';
+  if(editing.id){ Object.assign(editing,{text,kind,color,ts:now(),collapsed:false}); }
+  else { curScholia().push({id:uid('s'),pid:editing.pid,start:editing.start,end:editing.end,quote:editing.quote,
+        color,kind,text,ts:now(),collapsed:false}); }
+  saveScholia(); closeEditor(true); renderGutter(editing?editing.pid:R.paraIndex[0]); renderScholiaAll(); renderNotesPanel(); toast('已保存');
+}
+function editScholia(s,card){ openEditor(s); dirty=false; }
+function bindEditor(){
+  $('#ed-text').addEventListener('input',()=>dirty=true);
+  $('#ed-text').addEventListener('compositionstart',()=>composing=true);
+  $('#ed-text').addEventListener('compositionend',()=>composing=false);
+  $$('#ed-kinds button').forEach(b=>b.onclick=()=>{$$('#ed-kinds button').forEach(x=>x.setAttribute('aria-pressed',x===b));dirty=true;});
+  $$('#ed-colors button').forEach(b=>b.onclick=()=>{$$('#ed-colors button').forEach(x=>x.setAttribute('aria-pressed',x===b));dirty=true;});
+  $('#ed-cancel').onclick=()=>closeEditor();
+  $('#ed-save').onclick=saveEditor;
+  $('#editor').addEventListener('mousedown',e=>{ if(e.target.id==='editor')closeEditor(); });
+}
+
+/* --- 全书笔记面板 --- */
+function renderNotesPanel(){
+  const box=$('#notesBox'); if(!box||!S.cur)return;
+  curScholia();
+  const q=(($('#noteFilter')?.value)||'').trim().toLowerCase();
+  const list=SCOL.filter(s=>!q || (s.text||'').toLowerCase().includes(q) || (s.quote||'').toLowerCase().includes(q));
+  if(!list.length){ box.innerHTML='<div class="muted small">还没有夹批。在正文里划词，或点击段落下方的「段落夹批」。</div>'; return; }
+  box.innerHTML='';
+  list.slice().reverse().forEach(s=>{
+    const it=el('div',{class:'note-item'});
+    it.innerHTML=`<div class="nh"><span class="chip-idx">${KINDS.includes(s.kind)?s.kind[0]:'记'}</span>${esc(s.kind)} · ${fmtDate(s.ts)} · ¶${esc(s.pid.replace(/^p/,''))}</div>
+      ${s.quote?`<blockquote>${esc(clip(s.quote,110))}</blockquote>`:''}
+      <div>${esc(clip(s.text,160))}</div>`;
+    it.onclick=()=>{ const pel=R.paraEl.get(s.pid)||R.selEl.get(s.pid); if(pel){ pel.scrollIntoView({block:'center',behavior:'auto'}); pel.classList.remove('flash');void pel.offsetWidth;pel.classList.add('flash'); } };
+    box.appendChild(it);
+  });
+}
+
+/* ============ 导出：把夹批作为「用户笔记」写回 Markdown ============ */
+function noteQuoteBlock(s){
+  const cn={amber:'暖金',cinnabar:'朱砂',indigo:'黛青'}[s.color||'amber']||'暖金';
+  const head=`> **用户笔记｜${s.kind}｜${cn}${s.start>=0?'｜划词':''}**`;
+  const out=[head];
+  if(s.quote) out.push(`> 「${s.quote.replace(/\s+/g,' ').trim()}」`);
+  (s.text||'').split('\n').forEach(l=>out.push('> '+l));
+  return out.join('\n');
+}
+function annotatedMd(parsed, fnMap){
+  curScholia();
+  const byPid=new Map();
+  SCOL.forEach(s=>{ if(!byPid.has(s.pid))byPid.set(s.pid,[]); byPid.get(s.pid).push(s); });
+  byPid.forEach(arr=>arr.sort((a,b)=>a.ts-b.ts));
+  const out=[];
+  parsed.blocks.forEach(b=>{
+    const src=b.src!=null?b.src:(b.raw||'');
+    let chunk=src;
+    if(b.pid && byPid.has(b.pid)){
+      chunk += '\n\n' + byPid.get(b.pid).map(noteQuoteBlock).join('\n\n');
+    }
+    if(chunk.trim()) out.push(chunk);
+  });
+  const keys=Object.keys(fnMap||{});
+  if(keys.length){ out.push(keys.map(k=>`[^${k}]: ${fnMap[k]}`).join('\n')); }
+  return out.join('\n\n')+'\n';
+}
+function exportAnnotatedMd(){
+  if(!S.cur)return;
+  const v=currentVersion();
+  const md=annotatedMd(v.parsed, v.parsed.fn);
+  const name=S.cur.meta.title.replace(/\s+/g,'_')+(v.id==='main'?'':'_'+v.title.replace(/\s+/g,'_'))+'-带笔记.md';
+  download(name, md); toast('已导出带笔记的 Markdown');
+}
+
+
+/* ============ 书架 ============ */
+function renderShelf(){
+  const box=$('#shelfGrid'); if(!box)return;
+  if(!S.books.length){ box.innerHTML='<div class="muted small" style="padding:1rem 0">书架上还没有书。把 .md 文件拖进上面的框，或点「选择文件」；也可以点「载入示例」看 SBM v1 完整样例（原文 / 译文 / 笺注 / 脚注 / ruby 行内对照）。若刚重装应用，可点「恢复备份」选择之前的备份文件恢复书架与笔记。</div>'; return; }
+  box.innerHTML='';
+  S.books.forEach(b=>{
+    const c=el('article',{class:'card'});
+    c.innerHTML=`<h3>${esc(b.title)}</h3>
+      <div class="meta">${b.author?esc(b.author)+' · ':''}${b.paras||0} 段 · ${((b.chars||0)/1000).toFixed(1)}k 字符 · ${fmtDate(b.updatedAt||b.createdAt)}</div>
+      <div class="pv"><i style="width:${Math.round((b.progress||0)*100)}%"></i></div>
+      <div class="meta">${Math.round((b.progress||0)*100)}% 阅读进度</div>
+      <div class="acts">
+        <button class="primary" data-act="open">打开</button>
+        <button data-act="exp">导出 md</button>
+        <button class="danger" data-act="del">删除</button>
+      </div>`;
+    c.querySelector('[data-act=open]').onclick=()=>openBook(b.id);
+    c.querySelector('[data-act=exp]').onclick=async()=>{ await openBook(b.id); setTimeout(()=>exportAnnotatedMd(),400); };
+    c.querySelector('[data-act=del]').onclick=async()=>{ if(!confirm(`删除《${b.title}》及其批注/对话？`))return;
+      S.books=S.books.filter(x=>x.id!==b.id); await DB.set('books',S.books); await DB.del('book:'+b.id);
+      delete S.scholia[b.id]; await saveScholia(); scheduleAutoBackup(true); renderShelf(); toast('已删除'); };
+    box.appendChild(c);
+  });
+}
+
+/* --- 文件选择 / 拖放 --- */
+const PICK_CB={};
+window.__androidFileResult=function(id,name,text,err){
+  const cb=PICK_CB[id]; delete PICK_CB[id];
+  if(!cb) return;
+  if(text==null){ if(err && err!=='已取消') toast('读取失败：'+err); else toast('已取消'); return; }
+  cb(text, name||'未命名.md');
+};
+function pickFile(cb,accept='.md,.markdown,.txt,text/markdown'){
+  if(nativeBridge() && window.Android.pickMarkdown){
+    const id='r'+Date.now()+Math.floor(Math.random()*1000);
+    PICK_CB[id]=cb; try{ window.Android.pickMarkdown(id); return; }catch(e){ delete PICK_CB[id]; }
+  }
+  const inp=el('input',{type:'file',accept,style:'display:none'});
+  document.body.appendChild(inp);
+  inp.onchange=async()=>{ const f=inp.files[0]; if(!f)return; const t=await f.text(); cb(t,f.name); inp.remove(); };
+  inp.click();
+}
+async function handleFiles(files){
+  let n=0;
+  for(const f of files){
+    if(/\.(md|markdown|txt)$/i.test(f.name)||f.type.startsWith('text')){
+      const t=await f.text(); await importMarkdown(t,f.name); n++;
+    }
+  }
+  renderShelf(); toast(n?`已导入 ${n} 个文件`:'请选择 .md / .txt 文件');
+}
+
+
+/* ============ bootstrap, navigation, shortcuts ============ */
+window.__androidBack=function(){
+  if(S.settings.immersive){ setImmersive(false); return true; }
+  if($('#editor').classList.contains('on')){ closeEditor(); return true; }
+  if($('#settings').classList.contains('on')){ $('#settings').classList.remove('on'); return true; }
+  if($('#moremenu').classList.contains('on')){ $('#moremenu').classList.remove('on'); return true; }
+  if($('#side').classList.contains('on')){ closeSide(); return true; }
+  if($('#drawer').classList.contains('on')){ closeDrawer(); return true; }
+  if($('#seltool').classList.contains('on')){ $('#seltool').classList.remove('on'); return true; }
+  if($('#fnpop').classList.contains('on')){ $('#fnpop').classList.remove('on'); return true; }
+  if(R.stack.length){ goBack(); return true; }
+  if($('#searchbar').classList.contains('on')){ $('#searchbar').classList.remove('on'); clearSearch(); return true; }
+  if(!$('#shelf').classList.contains('hide')) return false;
+  showShelf(); return true;
+};
+function setImmersive(on){
+  S.settings.immersive=!!on;
+  document.body.classList.toggle('immersive', !!on);
+  const bi=$('#btn-immersive'); if(bi) bi.setAttribute('aria-pressed', String(!!on));
+  try{ window.Android && window.Android.setImmersive && window.Android.setImmersive(!!on); }catch(e){}
+}
+async function showShelf(){
+  await flushPosNow();
+  S.cur=null; $('#shelf').classList.remove('hide'); $('#reader').classList.add('hide');
+  setImmersive(false);
+  closeSide(); closeDrawer(); $('#searchbar').classList.remove('on'); clearSearch();
+  $('#fnpop').classList.remove('on');
+  location.hash='#/';
+  document.body.classList.add('shelf-open');
+  renderShelf();
+  window.scrollTo({top:0, behavior:'auto'});
+  requestAnimationFrame(()=>window.scrollTo({top:0, behavior:'auto'}));
+}
+async function openBook(id){
+  if(S.cur) await flushPosNow();
+  const b=await loadBook(id); if(!b){toast('打不开这本书');return;}
+  S.cur=b;
+  $('#shelf').classList.add('hide'); $('#reader').classList.remove('hide');
+  $('#bookTitle').textContent=b.meta.title;
+  location.hash='#/read/'+id;
+  document.body.classList.remove('shelf-open');
+  setImmersive(false);
+  renderBook(); renderNotesPanel(); renderScholiaAll();
+  if(b.meta.pos) restorePos();
+  requestAnimationFrame(()=>updateProgressBar());
+  if(!localStorage.getItem('sch_hint')){ localStorage.setItem('sch_hint','1'); setTimeout(()=>toast('划词可加夹批 · 顶栏可切沉浸模式', 3200), 600); }
+}
+function closeSide(){ $('#side').classList.remove('on'); document.body.classList.remove('side-open'); }
+function openSide(){ $('#side').classList.add('on'); document.body.classList.add('side-open'); }
+function openDrawer(tab){ $('#drawer').classList.add('on'); document.body.classList.add('drawer-open'); if(tab)switchTab(tab); renderNotesPanel(); }
+function closeDrawer(){ $('#drawer').classList.remove('on'); document.body.classList.remove('drawer-open'); }
+function switchTab(name){ $$('#drawer .tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name)); }
+
+function bindUI(){
+  // top bar
+  $('#btn-shelf').onclick=showShelf;
+  $('#btn-toc').onclick=()=>{ $('#side').classList.contains('on')?closeSide():openSide(); };
+  $('#btn-notes').onclick=()=>{ $('#drawer').classList.contains('on')?closeDrawer():openDrawer('notes'); };
+  $('#btn-immersive').onclick=()=>{
+    const next=!S.settings.immersive;
+    setImmersive(next);
+    if(next) toast('已进入沉浸模式 · 轻点空白处退出', 2200);
+  };
+  $('#btn-settings').onclick=()=>$('#settings').classList.add('on');
+  $('#btn-search').onclick=()=>{ const b=$('#searchbar'); b.classList.toggle('on'); if(b.classList.contains('on'))$('#searchInput').focus(); else {clearSearch();} };
+  $('#searchClose').onclick=()=>{ $('#searchbar').classList.remove('on'); clearSearch(); };
+  $('#searchInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); if(e.shiftKey)jumpHit(hitI-1); else if(hitI<hits.length-1)jumpHit(hitI+1); else {doSearch($('#searchInput').value.trim());} } if(e.key==='Escape'){ $('#searchbar').classList.remove('on'); clearSearch(); } });
+  let st=0; $('#searchInput').addEventListener('input',e=>{ clearTimeout(st); st=setTimeout(()=>doSearch(e.target.value.trim()),260); });
+  $('#searchNext').onclick=()=>jumpHit(hitI+1); $('#searchPrev').onclick=()=>jumpHit(hitI-1);
+  // settings modal
+  $$('#biSeg button').forEach(b=>b.onclick=()=>setBi(b.dataset.bi));
+  $$('#set-theme button').forEach(b=>b.onclick=()=>setPalette(b.dataset.theme));
+  $$('#set-wrap button').forEach(b=>b.onclick=()=>{S.settings.wrap=b.dataset.wrap;applySettings();});
+  $('#fsMinus').onclick=()=>{S.settings.fs=Math.max(14,S.settings.fs-1);applySettings();};
+  $('#fsPlus').onclick=()=>{S.settings.fs=Math.min(30,S.settings.fs+1);applySettings();};
+  $$('#set-lh button').forEach(b=>b.onclick=()=>{S.settings.lh=Number(b.dataset.lh);applySettings();});
+  $('#set-ruby').onclick=()=>{ S.settings.showRuby = S.settings.showRuby===false ? true : false; applySettings(); };
+  $('#set-ruby-fit').onclick=()=>{ S.settings.rubyFit = S.settings.rubyFit===false ? true : false; applySettings(); };
+  $('#set-nums').onclick=()=>{S.settings.showNums=!S.settings.showNums;applySettings();};
+  $('#settings-close').onclick=()=>{ $('#settings').classList.remove('on'); scheduleAutoBackup(); };
+  $('#settings').addEventListener('mousedown',e=>{if(e.target.id==='settings')$('#settings').classList.remove('on');});
+  // notes drawer
+  $$('#drawer .tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+  $('#noteFilter')&&$('#noteFilter').addEventListener('input',renderNotesPanel);
+  $('#btn-export-notes').onclick=exportNotes;
+  $('#btn-export-md').onclick=()=>exportAnnotatedMd();
+  // mobile more-menu
+  $('#btn-more').onclick=e=>{ e.stopPropagation(); $('#moremenu').classList.toggle('on'); };
+  document.addEventListener('click',e=>{ if(!e.target.closest('#moremenu,#btn-more'))$('#moremenu').classList.remove('on'); });
+  $$('#moremenu button').forEach(bt=>bt.onclick=()=>{
+    const a=bt.dataset.act; $('#moremenu').classList.remove('on');
+    if(a==='search'){$('#searchbar').classList.add('on');$('#searchInput').focus();}
+    else if(a==='notes')openDrawer('notes');
+    else if(a==='immersive')$('#btn-immersive').click();
+    else if(a==='settings')$('#settings').classList.add('on');
+    else if(a==='exportmd')exportAnnotatedMd(); else if(a==='shelf')showShelf();
+  });
+  $('#drawer-close').onclick=closeDrawer;
+  // sidenav & drawer close on scrim
+  $('#scrim').onclick=()=>{closeSide();closeDrawer();};
+  $('#side-close').onclick=closeSide;
+  // bottom progress bar (WeRead style)
+  const rng=$('#prog-range');
+  if(rng){
+    rng.addEventListener('pointerdown',()=>{ rng._drag=true; });
+    rng.addEventListener('pointerup',()=>{ rng._drag=false; });
+    rng.addEventListener('pointercancel',()=>{ rng._drag=false; });
+    rng.addEventListener('input',()=>{
+      const p=Number(rng.value)/1000;
+      rng.style.setProperty('--pct',(p*100).toFixed(2)+'%');
+      const total=Math.max(0, document.documentElement.scrollHeight-window.innerHeight);
+      window.scrollTo({top:Math.round(total*p), behavior:'auto'});
+      const pct=$('#prog-pct'); if(pct) pct.textContent=(p*100).toFixed(1)+'%';
+    });
+  }
+  $('#prog-prev').onclick=()=>jumpChapter(-1);
+  $('#prog-next').onclick=()=>jumpChapter(1);
+  // shelf drop & picker
+  const drop=$('#drop');
+  ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('hot');}));
+  ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('hot');}));
+  drop.addEventListener('drop',e=>handleFiles(e.dataTransfer.files));
+  document.addEventListener('dragover',e=>e.preventDefault());
+  document.addEventListener('drop',e=>{e.preventDefault(); if(e.dataTransfer.files.length)handleFiles(e.dataTransfer.files);});
+  $('#btn-pick').onclick=()=>pickFile(async(t,n)=>{
+    try{
+      await importMarkdown(t,n);
+      renderShelf();
+      toast('已导入：'+n);
+    }catch(e){ console.error(e); toast('导入失败：'+(e&&e.message||e)); }
+  });
+  $('#btn-sample').onclick=()=>seedSample(true);
+  $('#btn-restore-backup').onclick=()=>pickFile(async(t,n)=>{
+    try{ await restoreBackupFromText(t); toast('已恢复备份：'+n); }
+    catch(e){ console.error(e); toast('恢复失败：'+(e&&e.message||e)); }
+  },'.json,application/json');
+  document.addEventListener('touchend',()=>setTimeout(()=>{ if(getSelectionInfo())showSelTool(); },60));
+  // 点击阅读区域：若目录/抽屉展开则先关闭；若处于沉浸模式则轻点空白处退出沉浸（含笺注卡片正文空白处，不含标题折叠区与交互控件）
+  $('#main').addEventListener('click', e=>{
+    if($('#side').classList.contains('on')){ closeSide(); e.stopPropagation(); return; }
+    if($('#drawer').classList.contains('on')){ closeDrawer(); e.stopPropagation(); return; }
+    if(e.target.closest('a,button,mark,.fnref,.cite,.annh,.fnhd,aside.schol,figure,pre,table')) return;
+    const sel=getSelection(); if(sel && !sel.isCollapsed) return;
+    if(S.settings.immersive){ setImmersive(false); }
+  });
+  // close popovers on outside click
+  document.addEventListener('click',e=>{ if(!e.target.closest('#fnpop,#fnpop-ref'))$('#fnpop').classList.remove('on'); });
+  // keyboard
+  document.addEventListener('keydown',e=>{
+    const typing=/input|textarea/i.test(document.activeElement.tagName)||document.activeElement.isContentEditable;
+    if(e.key==='F8'){ e.preventDefault(); setImmersive(!S.settings.immersive); return; }
+    if(e.altKey && e.key==='ArrowLeft'){ e.preventDefault(); goBack(); return; }
+    if(e.key==='Escape'){
+      if($('#editor').classList.contains('on')){ closeEditor(); return; }
+      if($('#settings').classList.contains('on')){ $('#settings').classList.remove('on'); return; }
+      if($('#searchbar').classList.contains('on')){ $('#searchbar').classList.remove('on'); clearSearch(); return; }
+      closeSide(); closeDrawer(); $('#seltool').classList.remove('on'); $('#fnpop').classList.remove('on');
+      if(hitMarks.length){clearSearch();}
+      return;
+    }
+    if(typing)return;
+    if(e.key==='/'){ e.preventDefault(); $('#searchbar').classList.add('on'); $('#searchInput').focus(); }
+    if(e.key==='['||e.key===']'){ jumpChapter(e.key===']'?1:-1); }
+    if(e.key==='1'){ $$('#seltool [data-color]')[0]?.click(); }
+  });
+  // scroll tracking
+  window.addEventListener('scroll',()=>{ onScroll(); },{passive:true});
+  window.addEventListener('pagehide',()=>{ if(S.cur) flushPosNow(); if(S.books && S.books.length && window.Android && window.Android.saveBackup) autoBackupNow(); });
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ if(S.cur) flushPosNow(); if(S.books && S.books.length && window.Android && window.Android.saveBackup) autoBackupNow(); } });
+  window.addEventListener('resize',debounce(()=>{ if(S.cur){ savePos(); updateProgressBar(); } },300));
+}
+function jumpChapter(dir){
+  const heads=getDocHeadings();
+  if(!heads.length) return;
+  const barH=S.settings.immersive?12:56;
+  const refY=window.scrollY+barH+12;
+  let curIdx=-1;
+  for(let i=0;i<heads.length;i++){
+    const top=heads[i].getBoundingClientRect().top+window.scrollY;
+    if(top<=refY) curIdx=i;
+    else break;
+  }
+  if(dir>0){
+    const targetIdx=Math.min(heads.length-1, curIdx+1);
+    if(curIdx>=heads.length-1){ toast('已是最后一章'); return; }
+    scrollToHeading(heads[targetIdx]);
+  } else {
+    if(curIdx<=0){
+      if(window.scrollY>4){ window.scrollTo({top:0, behavior:'auto'}); updateProgressBar(); }
+      else toast('已是第一章');
+      return;
+    }
+    const curTop=heads[curIdx].getBoundingClientRect().top+window.scrollY;
+    // 若已远离当前章顶部超过 80px，先回到本章顶部；否则跳到上一章
+    const targetIdx=(window.scrollY+barH - curTop > 80) ? curIdx : curIdx-1;
+    scrollToHeading(heads[targetIdx]);
+  }
+  updateProgressBar();
+}
+function exportNotes(){
+  curScholia(); const lines=['# 夹批导出 · '+S.cur.meta.title,'',`> 导出时间：${fmtDate(now())} · 共 ${SCOL.length} 条`,''];
+  SCOL.slice().sort((a,b)=>a.ts-b.ts).forEach((s,i)=>{
+    lines.push(`## ${i+1}. ${s.kind} · ¶${s.pid.replace(/^p/,'')} · ${fmtDate(s.ts)}`);
+    if(s.quote)lines.push('> '+s.quote.replace(/\n/g,' '));
+    lines.push('', s.text||'', '');
+  });
+  download(S.cur.meta.title.replace(/\s+/g,'_')+'-夹批.md', lines.join('\n'));
+  toast('已导出 Markdown');
+}
+
+async function seedSample(open){
+  const md=window.SAMPLE_MD||''; if(!md)return null;
+  const id=await importMarkdown(md,'资本论·第一卷（1867 汉堡初版·SBM v1 示范样例）.md');
+  renderShelf(); if(open) await openBook(id);
+  return id;
+}
+(async function boot(){
+  if(window.Android) document.documentElement.classList.add('android-native');
+  await loadState();
+  const restored=await restoreBackupIfNeeded();
+  applySettings();
+  bindUI(); bindScholia(); bindEditor();
+  // 确保每次进入书架时先同步非沉浸状态给安卓壳
+  setImmersive(false);
+
+  renderShelf(); renderNotesPanel();
+  document.body.classList.add('shelf-open');
+  const m=/^#\/read\/(.+)$/.exec(location.hash||'');
+  if(m && S.books.some(b=>b.id===m[1])) openBook(m[1]);
+  if(restored) setTimeout(()=>toast('已从本机备份恢复书架与笔记'),500);
+})();
+</script>
+</body>
+</html>
