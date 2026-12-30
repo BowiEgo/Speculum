@@ -403,6 +403,10 @@ body.nonums .para .pnum{display:none}
 .fnbox.collapsed .fndl{display:none}
 .fnbox dt{font-family:var(--font-mono);font-size:11px;color:var(--accent-vermilion);float:left;margin-right:.45em}
 .fnbox dd{margin:0 0 .55em;padding-left:1.8em;line-height:1.75}
+.fnbox dd .stext{display:block}
+.fnbox dd .gutter{padding:.05rem 0 0}
+#fnpop .fnbody{display:block}
+#fnpop .gutter{padding:.1rem 0 0}
 .fn-orig{margin-top:.22em;padding-left:.65em;border-left:2px solid var(--border-hairline);
   font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,var(--font-serif);
   font-size:.92em;line-height:1.65;color:var(--text-muted);font-style:italic}
@@ -419,18 +423,19 @@ body.nonums .para .pnum{display:none}
 
 /* ---------- 译者笺注卡片（md 中的 > **[笺注 N · …]** 块） ---------- */
 .anncard{border:1px solid var(--border-hairline);border-left:3px solid var(--accent-slate);border-radius:0 6px 6px 0;
-  background:var(--bg-surface);padding:.55rem .85rem .7rem;margin:.55rem 0 1.1rem;font-family:var(--font-serif);
+  background:var(--bg-surface);padding:.45rem .85rem .5rem;margin:.45rem 0 1.05rem;font-family:var(--font-serif);
   font-size:.92em;line-height:1.8;text-indent:0}
-.anncard.mounted{margin:.18rem 0 1.15rem}
+.anncard.mounted{margin:.15rem 0 1.05rem}
 .anncard.mounted + .anncard.mounted{margin-top:.35rem}
 .anncard.flash{animation:speculum-pulse 1.3s ease}
-.anncard.collapsed{padding-bottom:.55rem}
-.anncard.collapsed .annsec{display:none}
-.annh{display:flex;flex-direction:column;gap:.32rem;margin:-.2rem -.35rem .45rem;padding:.25rem .35rem .35rem;
+.anncard.collapsed{padding-bottom:.45rem}
+.anncard.collapsed .annbody{display:none}
+.anncard .gutter{padding:.1rem 0 0}
+.annh{display:flex;flex-direction:column;gap:.28rem;margin:0 -.35rem .3rem;padding:.16rem .35rem .24rem;
   border-radius:4px;cursor:pointer;user-select:none;transition:background .12s;
   border-bottom:1px dashed var(--border-hairline)}
 .annh:hover{background:var(--bg-hover)}
-.anncard.collapsed .annh{margin-bottom:-.2rem;padding-bottom:.25rem;border-bottom-color:transparent}
+.anncard.collapsed .annh{margin-bottom:0;padding-bottom:.16rem;border-bottom-color:transparent}
 .annh-top{display:flex;align-items:center;gap:.4rem;width:100%;font-family:var(--font-sans)}
 .annh-tags{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;flex:1;min-width:0}
 .annno{font-family:var(--font-mono);font-size:10px;letter-spacing:.02em;color:#fff;background:var(--accent-slate);
@@ -441,7 +446,9 @@ body.nonums .para .pnum{display:none}
   border-radius:4px}
 .anntitle{font-family:var(--font-sans);font-weight:700;font-size:.98em;line-height:1.45;letter-spacing:.015em;
   color:var(--accent-slate);text-align:left}
-.annsec{margin:.5rem 0}
+.annsec{margin:.35rem 0}
+.annbody > .annsec:first-child{margin-top:0}
+.annbody > .annsec:last-child{margin-bottom:0}
 .annlab{display:inline-block;font-family:var(--font-sans);font-size:9.5px;letter-spacing:.02em;color:var(--accent-slate);
   border:1px solid var(--border-hairline);background:var(--bg-elevated);border-radius:3px;padding:0 .25rem;margin-bottom:.15rem;line-height:1.6}
 .anntext{font-size:.97em;line-height:1.82}
@@ -1348,6 +1355,7 @@ function makeAnnCard(b, mounted){
 function renderBook(){
   const c=S.cur; if(!c)return;
   const v=currentVersion(); const p=v.parsed;
+  if($('#fnpop').classList.contains('on')) hideFnPop();
   R.paraEl.clear(); R.selEl.clear(); R.paraIndex=[]; R.curSec=-1;
   const stage=$('#stage'); stage.innerHTML=''; const doc=el('div',{class:'doc'});
   stage.appendChild(doc);
@@ -1474,8 +1482,17 @@ function renderFootnotes(p){
   const box=el('section',{class:'fnbox collapsed',id:'fnbox'});
   box.innerHTML=`<div class="fnhd" role="button" tabindex="0" aria-expanded="false">
       <span>脚注与尾注（${items.length}）</span><span class="fnfold" aria-hidden="true">+</span>
-    </div>
-    <dl class="fndl">${items.map(it=>`<dt id="fn-${esc(it.k)}">${esc(it.k)}</dt><dd>${it.html}</dd>`).join('')}</dl>`;
+    </div><dl class="fndl"></dl>`;
+  const dl=box.querySelector('.fndl');
+  for(const it of items){
+    const dt=el('dt',{id:'fn-'+it.k},esc(it.k));
+    const pid='fn:'+it.k;
+    const dd=el('dd',{class:'fnitem selblock','data-pid':pid});
+    dd.appendChild(el('div',{class:'stext'},it.html));
+    dd.appendChild(el('div',{class:'gutter'}));
+    dl.appendChild(dt); dl.appendChild(dd);
+    R.selEl.set(pid,dd);
+  }
   const hdr=box.querySelector('.fnhd');
   const fold=box.querySelector('.fnfold');
   const toggleFn=e=>{
@@ -1493,7 +1510,7 @@ function bindInline(){
   $$('.fnref').forEach(b=>b.onclick=e=>{e.stopPropagation();showFn(b.dataset.fn,b);});
   $$('.cite').forEach(b=>b.onclick=()=>jumpCitation(b.dataset.cite));
   $$('a.jump').forEach(a=>a.onclick=e=>{ e.preventDefault(); const t=document.getElementById(a.dataset.jump); if(!t)return;
-    const p=document.getElementById('fnpop'); if(p) p.classList.remove('on');
+    hideFnPop();
     if(t.classList.contains('anncard') && t.classList.contains('collapsed')){
       t.classList.remove('collapsed');
       const fm=t.querySelector('.annfold'); if(fm) fm.textContent='−';
@@ -1501,8 +1518,14 @@ function bindInline(){
     }
     t.scrollIntoView({block:'center',behavior:'auto'}); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); });
 }
+function hideFnPop(){
+  const pop=$('#fnpop'); if(!pop)return;
+  pop.classList.remove('on');
+  if(pop._selPid){ R.selEl.delete(pop._selPid); pop._selPid=null; }
+}
 function showFn(key,anchor){
   const pop=$('#fnpop'); const p=currentVersion().parsed;
+  if(pop._selPid){ R.selEl.delete(pop._selPid); pop._selPid=null; }
   const BI=!!p.bilingual, BIMODE=S.settings.bi||'both';
   const fn=p.fn||{}, fnOrig=p.fnOrig||{};
   let baseKey=key, forceOrig=false;
@@ -1523,19 +1546,25 @@ function showFn(key,anchor){
     if(origTxt!=null) bodyHtml+=`<div class="fn-orig">${MD.inline(origTxt)}</div>`;
   }
   const lab=(p.fnLabel&&p.fnLabel[baseKey])||baseKey.replace(/^a/,'');
-  pop.innerHTML=`<div class="fnh"><span>脚注 ${esc(lab)}</span><button class="ghost" id="fnpop-close">✕</button></div><div class="fnbody">${bodyHtml}</div>`;
+  const popPid='fnpop:'+baseKey;
+  pop.classList.add('selblock');
+  pop.dataset.pid=popPid;
+  pop.innerHTML=`<div class="fnh"><span>脚注 ${esc(lab)}</span><button class="ghost" id="fnpop-close">✕</button></div><div class="fnbody stext">${bodyHtml}</div><div class="gutter"></div>`;
   pop.classList.add('on');
+  pop._selPid=popPid;
+  R.selEl.set(popPid,pop);
+  renderGutter(popPid);
   const r=anchor.getBoundingClientRect();
   const pw=pop.offsetWidth, ph=pop.offsetHeight, vw=window.innerWidth, vh=window.innerHeight, M=8;
   let left=Math.max(M, Math.min(r.left-16, vw-pw-M));
   let top=r.bottom+8;
   if(top+ph>vh-M) top=Math.max(M, r.top-ph-8);          // 下方放不下就翻到上方
   pop.style.left=left+'px'; pop.style.top=top+'px';      // position:fixed
-  $('#fnpop-close').onclick=()=>pop.classList.remove('on');
+  $('#fnpop-close').onclick=()=>hideFnPop();
   // 滚动时收起（只在大幅滚动时，避免点击引起的微小滚动误关）
   if(pop._hd) window.removeEventListener('scroll',pop._hd);
   const y0=window.scrollY;
-  pop._hd=()=>{ if(Math.abs(window.scrollY-y0)>32){ pop.classList.remove('on'); window.removeEventListener('scroll',pop._hd); pop._hd=null; } };
+  pop._hd=()=>{ if(Math.abs(window.scrollY-y0)>32){ hideFnPop(); window.removeEventListener('scroll',pop._hd); pop._hd=null; } };
   window.addEventListener('scroll',pop._hd,{passive:true});
 }
 function jumpCitation(n){
@@ -1803,7 +1832,7 @@ function getSelectionInfo(){
   const sel=getSelection(); if(!sel||sel.isCollapsed)return null;
   const range=sel.getRangeAt(0);
   const parts=[];
-  const blocks=[...document.querySelectorAll('#stage .selblock')];
+  const blocks=[...document.querySelectorAll('#stage .selblock, #fnpop.selblock')];
   for(const pel of blocks){
     const cont=pel.querySelector('.stext, .ptext'); if(!cont) continue;
     if(!range.intersectsNode(cont)) continue;
@@ -2053,7 +2082,7 @@ window.__androidBack=function(){
   if($('#side').classList.contains('on')){ closeSide(); return true; }
   if($('#drawer').classList.contains('on')){ closeDrawer(); return true; }
   if($('#seltool').classList.contains('on')){ $('#seltool').classList.remove('on'); return true; }
-  if($('#fnpop').classList.contains('on')){ $('#fnpop').classList.remove('on'); return true; }
+  if($('#fnpop').classList.contains('on')){ hideFnPop(); return true; }
   if(R.stack.length){ goBack(); return true; }
   if($('#searchbar').classList.contains('on')){ $('#searchbar').classList.remove('on'); clearSearch(); return true; }
   if(!$('#shelf').classList.contains('hide')) return false;
@@ -2070,7 +2099,7 @@ async function showShelf(){
   S.cur=null; $('#shelf').classList.remove('hide'); $('#reader').classList.add('hide');
   setImmersive(false);
   closeSide(); closeDrawer(); $('#searchbar').classList.remove('on'); clearSearch();
-  $('#fnpop').classList.remove('on');
+  hideFnPop();
   location.hash='#/';
   document.body.classList.add('shelf-open');
   renderShelf();
@@ -2244,7 +2273,7 @@ function bindUI(){
     if(S.settings.immersive){ setImmersive(false); }
   });
   // close popovers on outside click
-  document.addEventListener('click',e=>{ if(!e.target.closest('#fnpop,#fnpop-ref'))$('#fnpop').classList.remove('on'); });
+  document.addEventListener('click',e=>{ if(!e.target.closest('#fnpop,#fnpop-ref,#seltool,#hlbar'))hideFnPop(); });
   // keyboard
   document.addEventListener('keydown',e=>{
     const typing=/input|textarea/i.test(document.activeElement.tagName)||document.activeElement.isContentEditable;
@@ -2254,7 +2283,7 @@ function bindUI(){
       if($('#editor').classList.contains('on')){ closeEditor(); return; }
       if($('#settings').classList.contains('on')){ $('#settings').classList.remove('on'); return; }
       if($('#searchbar').classList.contains('on')){ $('#searchbar').classList.remove('on'); clearSearch(); return; }
-      closeSide(); closeDrawer(); $('#seltool').classList.remove('on'); $('#fnpop').classList.remove('on');
+      closeSide(); closeDrawer(); $('#seltool').classList.remove('on'); hideFnPop();
       if(hitMarks.length){clearSearch();}
       return;
     }

@@ -228,6 +228,10 @@ body.nonums .para .pnum{display:none}
 .fnbox.collapsed .fndl{display:none}
 .fnbox dt{font-family:var(--font-mono);font-size:11px;color:var(--accent-vermilion);float:left;margin-right:.45em}
 .fnbox dd{margin:0 0 .55em;padding-left:1.8em;line-height:1.75}
+.fnbox dd .stext{display:block}
+.fnbox dd .gutter{padding:.05rem 0 0}
+#fnpop .fnbody{display:block}
+#fnpop .gutter{padding:.1rem 0 0}
 .fn-orig{margin-top:.22em;padding-left:.65em;border-left:2px solid var(--border-hairline);
   font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,var(--font-serif);
   font-size:.92em;line-height:1.65;color:var(--text-muted);font-style:italic}
@@ -244,18 +248,19 @@ body.nonums .para .pnum{display:none}
 
 /* ---------- 译者笺注卡片（md 中的 > **[笺注 N · …]** 块） ---------- */
 .anncard{border:1px solid var(--border-hairline);border-left:3px solid var(--accent-slate);border-radius:0 6px 6px 0;
-  background:var(--bg-surface);padding:.55rem .85rem .7rem;margin:.55rem 0 1.1rem;font-family:var(--font-serif);
+  background:var(--bg-surface);padding:.45rem .85rem .5rem;margin:.45rem 0 1.05rem;font-family:var(--font-serif);
   font-size:.92em;line-height:1.8;text-indent:0}
-.anncard.mounted{margin:.18rem 0 1.15rem}
+.anncard.mounted{margin:.15rem 0 1.05rem}
 .anncard.mounted + .anncard.mounted{margin-top:.35rem}
 .anncard.flash{animation:speculum-pulse 1.3s ease}
-.anncard.collapsed{padding-bottom:.55rem}
-.anncard.collapsed .annsec{display:none}
-.annh{display:flex;flex-direction:column;gap:.32rem;margin:-.2rem -.35rem .45rem;padding:.25rem .35rem .35rem;
+.anncard.collapsed{padding-bottom:.45rem}
+.anncard.collapsed .annbody{display:none}
+.anncard .gutter{padding:.1rem 0 0}
+.annh{display:flex;flex-direction:column;gap:.28rem;margin:0 -.35rem .3rem;padding:.16rem .35rem .24rem;
   border-radius:4px;cursor:pointer;user-select:none;transition:background .12s;
   border-bottom:1px dashed var(--border-hairline)}
 .annh:hover{background:var(--bg-hover)}
-.anncard.collapsed .annh{margin-bottom:-.2rem;padding-bottom:.25rem;border-bottom-color:transparent}
+.anncard.collapsed .annh{margin-bottom:0;padding-bottom:.16rem;border-bottom-color:transparent}
 .annh-top{display:flex;align-items:center;gap:.4rem;width:100%;font-family:var(--font-sans)}
 .annh-tags{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;flex:1;min-width:0}
 .annno{font-family:var(--font-mono);font-size:10px;letter-spacing:.02em;color:#fff;background:var(--accent-slate);
@@ -266,7 +271,9 @@ body.nonums .para .pnum{display:none}
   border-radius:4px}
 .anntitle{font-family:var(--font-sans);font-weight:700;font-size:.98em;line-height:1.45;letter-spacing:.015em;
   color:var(--accent-slate);text-align:left}
-.annsec{margin:.5rem 0}
+.annsec{margin:.35rem 0}
+.annbody > .annsec:first-child{margin-top:0}
+.annbody > .annsec:last-child{margin-bottom:0}
 .annlab{display:inline-block;font-family:var(--font-sans);font-size:9.5px;letter-spacing:.02em;color:var(--accent-slate);
   border:1px solid var(--border-hairline);background:var(--bg-elevated);border-radius:3px;padding:0 .25rem;margin-bottom:.15rem;line-height:1.6}
 .anntext{font-size:.97em;line-height:1.82}

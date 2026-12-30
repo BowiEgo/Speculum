@@ -73,6 +73,7 @@ function makeAnnCard(b, mounted){
 function renderBook(){
   const c=S.cur; if(!c)return;
   const v=currentVersion(); const p=v.parsed;
+  if($('#fnpop').classList.contains('on')) hideFnPop();
   R.paraEl.clear(); R.selEl.clear(); R.paraIndex=[]; R.curSec=-1;
   const stage=$('#stage'); stage.innerHTML=''; const doc=el('div',{class:'doc'});
   stage.appendChild(doc);
@@ -199,8 +200,17 @@ function renderFootnotes(p){
   const box=el('section',{class:'fnbox collapsed',id:'fnbox'});
   box.innerHTML=`<div class="fnhd" role="button" tabindex="0" aria-expanded="false">
       <span>脚注与尾注（${items.length}）</span><span class="fnfold" aria-hidden="true">+</span>
-    </div>
-    <dl class="fndl">${items.map(it=>`<dt id="fn-${esc(it.k)}">${esc(it.k)}</dt><dd>${it.html}</dd>`).join('')}</dl>`;
+    </div><dl class="fndl"></dl>`;
+  const dl=box.querySelector('.fndl');
+  for(const it of items){
+    const dt=el('dt',{id:'fn-'+it.k},esc(it.k));
+    const pid='fn:'+it.k;
+    const dd=el('dd',{class:'fnitem selblock','data-pid':pid});
+    dd.appendChild(el('div',{class:'stext'},it.html));
+    dd.appendChild(el('div',{class:'gutter'}));
+    dl.appendChild(dt); dl.appendChild(dd);
+    R.selEl.set(pid,dd);
+  }
   const hdr=box.querySelector('.fnhd');
   const fold=box.querySelector('.fnfold');
   const toggleFn=e=>{
@@ -218,7 +228,7 @@ function bindInline(){
   $$('.fnref').forEach(b=>b.onclick=e=>{e.stopPropagation();showFn(b.dataset.fn,b);});
   $$('.cite').forEach(b=>b.onclick=()=>jumpCitation(b.dataset.cite));
   $$('a.jump').forEach(a=>a.onclick=e=>{ e.preventDefault(); const t=document.getElementById(a.dataset.jump); if(!t)return;
-    const p=document.getElementById('fnpop'); if(p) p.classList.remove('on');
+    hideFnPop();
     if(t.classList.contains('anncard') && t.classList.contains('collapsed')){
       t.classList.remove('collapsed');
       const fm=t.querySelector('.annfold'); if(fm) fm.textContent='−';
@@ -226,8 +236,14 @@ function bindInline(){
     }
     t.scrollIntoView({block:'center',behavior:'auto'}); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); });
 }
+function hideFnPop(){
+  const pop=$('#fnpop'); if(!pop)return;
+  pop.classList.remove('on');
+  if(pop._selPid){ R.selEl.delete(pop._selPid); pop._selPid=null; }
+}
 function showFn(key,anchor){
   const pop=$('#fnpop'); const p=currentVersion().parsed;
+  if(pop._selPid){ R.selEl.delete(pop._selPid); pop._selPid=null; }
   const BI=!!p.bilingual, BIMODE=S.settings.bi||'both';
   const fn=p.fn||{}, fnOrig=p.fnOrig||{};
   let baseKey=key, forceOrig=false;
@@ -248,19 +264,25 @@ function showFn(key,anchor){
     if(origTxt!=null) bodyHtml+=`<div class="fn-orig">${MD.inline(origTxt)}</div>`;
   }
   const lab=(p.fnLabel&&p.fnLabel[baseKey])||baseKey.replace(/^a/,'');
-  pop.innerHTML=`<div class="fnh"><span>脚注 ${esc(lab)}</span><button class="ghost" id="fnpop-close">✕</button></div><div class="fnbody">${bodyHtml}</div>`;
+  const popPid='fnpop:'+baseKey;
+  pop.classList.add('selblock');
+  pop.dataset.pid=popPid;
+  pop.innerHTML=`<div class="fnh"><span>脚注 ${esc(lab)}</span><button class="ghost" id="fnpop-close">✕</button></div><div class="fnbody stext">${bodyHtml}</div><div class="gutter"></div>`;
   pop.classList.add('on');
+  pop._selPid=popPid;
+  R.selEl.set(popPid,pop);
+  renderGutter(popPid);
   const r=anchor.getBoundingClientRect();
   const pw=pop.offsetWidth, ph=pop.offsetHeight, vw=window.innerWidth, vh=window.innerHeight, M=8;
   let left=Math.max(M, Math.min(r.left-16, vw-pw-M));
   let top=r.bottom+8;
   if(top+ph>vh-M) top=Math.max(M, r.top-ph-8);          // 下方放不下就翻到上方
   pop.style.left=left+'px'; pop.style.top=top+'px';      // position:fixed
-  $('#fnpop-close').onclick=()=>pop.classList.remove('on');
+  $('#fnpop-close').onclick=()=>hideFnPop();
   // 滚动时收起（只在大幅滚动时，避免点击引起的微小滚动误关）
   if(pop._hd) window.removeEventListener('scroll',pop._hd);
   const y0=window.scrollY;
-  pop._hd=()=>{ if(Math.abs(window.scrollY-y0)>32){ pop.classList.remove('on'); window.removeEventListener('scroll',pop._hd); pop._hd=null; } };
+  pop._hd=()=>{ if(Math.abs(window.scrollY-y0)>32){ hideFnPop(); window.removeEventListener('scroll',pop._hd); pop._hd=null; } };
   window.addEventListener('scroll',pop._hd,{passive:true});
 }
 function jumpCitation(n){

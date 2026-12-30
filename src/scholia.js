@@ -84,7 +84,7 @@ function getSelectionInfo(){
   const sel=getSelection(); if(!sel||sel.isCollapsed)return null;
   const range=sel.getRangeAt(0);
   const parts=[];
-  const blocks=[...document.querySelectorAll('#stage .selblock')];
+  const blocks=[...document.querySelectorAll('#stage .selblock, #fnpop.selblock')];
   for(const pel of blocks){
     const cont=pel.querySelector('.stext, .ptext'); if(!cont) continue;
     if(!range.intersectsNode(cont)) continue;

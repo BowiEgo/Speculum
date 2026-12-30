@@ -7,7 +7,7 @@ window.__androidBack=function(){
   if($('#side').classList.contains('on')){ closeSide(); return true; }
   if($('#drawer').classList.contains('on')){ closeDrawer(); return true; }
   if($('#seltool').classList.contains('on')){ $('#seltool').classList.remove('on'); return true; }
-  if($('#fnpop').classList.contains('on')){ $('#fnpop').classList.remove('on'); return true; }
+  if($('#fnpop').classList.contains('on')){ hideFnPop(); return true; }
   if(R.stack.length){ goBack(); return true; }
   if($('#searchbar').classList.contains('on')){ $('#searchbar').classList.remove('on'); clearSearch(); return true; }
   if(!$('#shelf').classList.contains('hide')) return false;
@@ -24,7 +24,7 @@ async function showShelf(){
   S.cur=null; $('#shelf').classList.remove('hide'); $('#reader').classList.add('hide');
   setImmersive(false);
   closeSide(); closeDrawer(); $('#searchbar').classList.remove('on'); clearSearch();
-  $('#fnpop').classList.remove('on');
+  hideFnPop();
   location.hash='#/';
   document.body.classList.add('shelf-open');
   renderShelf();
@@ -198,7 +198,7 @@ function bindUI(){
     if(S.settings.immersive){ setImmersive(false); }
   });
   // close popovers on outside click
-  document.addEventListener('click',e=>{ if(!e.target.closest('#fnpop,#fnpop-ref'))$('#fnpop').classList.remove('on'); });
+  document.addEventListener('click',e=>{ if(!e.target.closest('#fnpop,#fnpop-ref,#seltool,#hlbar'))hideFnPop(); });
   // keyboard
   document.addEventListener('keydown',e=>{
     const typing=/input|textarea/i.test(document.activeElement.tagName)||document.activeElement.isContentEditable;
@@ -208,7 +208,7 @@ function bindUI(){
       if($('#editor').classList.contains('on')){ closeEditor(); return; }
       if($('#settings').classList.contains('on')){ $('#settings').classList.remove('on'); return; }
       if($('#searchbar').classList.contains('on')){ $('#searchbar').classList.remove('on'); clearSearch(); return; }
-      closeSide(); closeDrawer(); $('#seltool').classList.remove('on'); $('#fnpop').classList.remove('on');
+      closeSide(); closeDrawer(); $('#seltool').classList.remove('on'); hideFnPop();
       if(hitMarks.length){clearSearch();}
       return;
     }
