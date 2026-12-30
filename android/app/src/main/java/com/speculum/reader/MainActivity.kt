@@ -9,6 +9,7 @@ import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -16,6 +17,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import android.provider.Settings
 import android.view.ActionMode
 import android.view.WindowManager
 import android.widget.FrameLayout
@@ -30,6 +32,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
+import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -38,6 +41,8 @@ import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewFeature
 import org.json.JSONObject
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 
 class MainActivity : AppCompatActivity() {
 
@@ -278,6 +283,104 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun appVersion(): String = currentVersionName()
+
+        @JavascriptInterface
+        fun checkUpdate(): String {
+            val cur = currentVersionName()
+            return try {
+                val conn = URL("https://api.github.com/repos/BowiEgo/Speculum/releases/latest").openConnection() as HttpURLConnection
+                conn.connectTimeout = 8000
+                conn.readTimeout = 8000
+                conn.setRequestProperty("User-Agent", "Speculum-App")
+                conn.setRequestProperty("Accept", "application/vnd.github+json")
+                val code = conn.responseCode
+                if (code !in 200..299) return JSONObject().apply { put("error", "GitHub HTTP $code") }.toString()
+                val body = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                val obj = JSONObject(body)
+                val tag = obj.optString("tag_name", "")
+                var apkUrl = ""
+                var apkName = ""
+                val assets = obj.optJSONArray("assets")
+                if (assets != null) {
+                    for (i in 0 until assets.length()) {
+                        val a = assets.optJSONObject(i) ?: continue
+                        val n = a.optString("name", "")
+                        if (n.endsWith(".apk", ignoreCase = true)) {
+                            apkUrl = a.optString("browser_download_url", "")
+                            apkName = n
+                            break
+                        }
+                    }
+                }
+                JSONObject().apply {
+                    put("current", cur)
+                    put("tag", tag)
+                    put("name", obj.optString("name", tag))
+                    put("notes", obj.optString("body", ""))
+                    put("htmlUrl", obj.optString("html_url", ""))
+                    put("apkUrl", apkUrl)
+                    put("apkName", apkName)
+                    put("hasUpdate", compareVersions(tag, cur) > 0)
+                }.toString()
+            } catch (e: Exception) {
+                JSONObject().apply { put("error", e.message ?: "检查更新失败") }.toString()
+            }
+        }
+
+        @JavascriptInterface
+        fun downloadAndInstall(apkUrl: String, fileName: String) {
+            Thread {
+                try {
+                    emitUpdate("download", "开始下载更新…", 0)
+                    var current = URL(apkUrl)
+                    var conn: HttpURLConnection? = null
+                    var redirects = 0
+                    while (true) {
+                        val c = current.openConnection() as HttpURLConnection
+                        c.connectTimeout = 15000
+                        c.readTimeout = 30000
+                        c.instanceFollowRedirects = true
+                        c.setRequestProperty("User-Agent", "Speculum-App")
+                        val code = c.responseCode
+                        if (code in 300..399) {
+                            val loc = c.getHeaderField("Location")
+                            c.disconnect()
+                            if (loc != null && redirects < 5) { current = URL(current, loc); redirects++; continue }
+                        }
+                        conn = c
+                        break
+                    }
+                    val http = conn ?: throw Exception("无法连接下载服务器")
+                    if (http.responseCode !in 200..299) throw Exception("HTTP ${http.responseCode}")
+                    val total = http.contentLengthLong
+                    val outFile = File(cacheDir, "update.apk")
+                    var last = 0L
+                    http.inputStream.use { input ->
+                        outFile.outputStream().use { out ->
+                            val buf = ByteArray(8192)
+                            var done = 0L
+                            while (true) {
+                                val read = input.read(buf)
+                                if (read < 0) break
+                                out.write(buf, 0, read)
+                                done += read
+                                if (total > 0) {
+                                    val p = (done * 100 / total).toInt()
+                                    if (p >= last + 5 || p >= 100) { last = p.toLong(); emitUpdate("download", "正在下载更新… $p%", p) }
+                                }
+                            }
+                        }
+                    }
+                    emitUpdate("installing", "下载完成，准备安装…", 100)
+                    installApk(outFile)
+                } catch (e: Exception) {
+                    emitUpdate("error", "更新失败：${e.message ?: "未知错误"}", -1)
+                }
+            }.start()
+        }
+
+        @JavascriptInterface
         fun setImmersive(on: Boolean) {
             runOnUiThread { applyImmersive(on) }
         }
@@ -300,6 +403,48 @@ class MainActivity : AppCompatActivity() {
                 ctrl.isAppearanceLightStatusBars = !isDark
                 ctrl.isAppearanceLightNavigationBars = !isDark
             }
+        }
+    }
+
+    private fun currentVersionName(): String {
+        return try { packageManager.getPackageInfo(packageName, 0).versionName ?: "0.0.0" } catch (_: Exception) { "0.0.0" }
+    }
+
+    private fun compareVersions(a: String, b: String): Int {
+        fun nums(s: String) = s.trim().removePrefix("v").split(Regex("[^0-9]+")).filter { it.isNotEmpty() }.map { it.toIntOrNull() ?: 0 }
+        val x = nums(a); val y = nums(b); val n = maxOf(x.size, y.size)
+        for (i in 0 until n) {
+            val xv = x.getOrElse(i) { 0 }; val yv = y.getOrElse(i) { 0 }
+            if (xv != yv) return if (xv > yv) 1 else -1
+        }
+        return 0
+    }
+
+    private fun emitUpdate(state: String, message: String, progress: Int) {
+        val o = JSONObject().apply { put("state", state); put("message", message); if (progress >= 0) put("progress", progress) }
+        runOnUiThread {
+            try { web.evaluateJavascript("window.__updateStatus && window.__updateStatus(${JSONObject.quote(o.toString())})", null) } catch (_: Exception) {}
+        }
+    }
+
+    private fun installApk(file: File) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
+                emitUpdate("permission", "请在系统设置中允许「镜阅」安装未知来源应用后重试", -1)
+                val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+                runOnUiThread { try { startActivity(intent) } catch (_: Exception) {} }
+                return
+            }
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            runOnUiThread {
+                try { startActivity(intent) } catch (e: Exception) { emitUpdate("error", "无法启动安装器：${e.message}", -1) }
+            }
+        } catch (e: Exception) {
+            emitUpdate("error", "安装失败：${e.message}", -1)
         }
     }
 

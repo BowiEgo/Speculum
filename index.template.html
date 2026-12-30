@@ -5,6 +5,8 @@
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>镜阅 · 学术标注阅读器</title>
+<link rel="icon" type="image/svg+xml" href="{{ICON_DATA}}">
+<link rel="apple-touch-icon" href="{{ICON_PNG_DATA}}">
 <style>/*{{CSS}}*/</style>
 </head>
 <body>
@@ -33,7 +35,7 @@
 
 <!-- 书架 -->
 <section id="shelf">
-  <h1>镜阅</h1>
+  <h1><img class="app-logo" src="{{ICON_DATA}}" alt="">镜阅</h1>
   <p class="lede">把 Markdown 扔进来，本地离线阅读：段下夹批、原文对照、脚注回跳、阅读位置与进度。全部数据存在你本机浏览器里，不上传、不需联网。</p>
   <div id="drop">把 .md / .markdown / .txt 拖到这里，或
     <button class="primary" id="btn-pick">选择文件</button>
@@ -41,6 +43,7 @@
     <button id="btn-restore-backup" title="从备份文件恢复书架与笔记">恢复备份</button>
   </div>
   <div class="cards" id="shelfGrid"></div>
+  <div class="shelf-foot"><span id="appVerShelf" class="small muted"></span><button class="ghost small" id="btn-check-update-shelf">检查更新</button></div>
 </section>
 
 <!-- 阅读器 -->
@@ -157,6 +160,10 @@
         <button id="set-ruby-fit" aria-pressed="true">行内原文宽度适配</button>
         <button id="set-nums">段落编号</button>
       </div>
+    </div>
+    <div class="field"><span>版本与更新</span>
+      <div class="row wrap"><span id="appVer" class="small muted"></span><button id="btn-check-update" class="ghost small">检查更新</button></div>
+      <div id="updateMsg" class="small muted"></div>
     </div>
     <div class="foot"><button class="primary" id="settings-close">完成</button></div>
   </div>

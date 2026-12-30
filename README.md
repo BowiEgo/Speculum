@@ -86,3 +86,12 @@ export ANDROID_HOME=$HOME/android-sdk
 - 选词：重写 `startActionMode` 屏蔽系统菜单，只留自绘工具条；`selectionchange` 兜底（触屏选区不触发 mouseup）。
 
 改完 `src/`：`python3 build.py && cp index.html android/app/src/main/assets/index.html`，再 `assembleDebug`。
+
+## 发布版本与 App 内更新
+
+- App 内「书架底部 / 阅读设置 → 版本与更新」提供「检查更新」，会读取 GitHub `BowiEgo/Speculum` 的最新 Release，下载 APK 并调起系统安装器。
+- 发布新版本时直接推送 tag（workflow 会自动同步 `versionName` 与 `versionCode`）：
+  ```bash
+  git tag v0.1.1 && git push origin v0.1.1
+  ```
+- 推送 tag 后 `.github/workflows/release.yml` 自动构建 `Speculum-vx.y.z.apk` 与 `Speculum-vx.y.z-web.html` 并创建 GitHub Release；也可在 Actions 页面手动触发并输入版本号。

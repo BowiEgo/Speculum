@@ -51,6 +51,58 @@ function openDrawer(tab){ $('#drawer').classList.add('on'); document.body.classL
 function closeDrawer(){ $('#drawer').classList.remove('on'); document.body.classList.remove('drawer-open'); }
 function switchTab(name){ $$('#drawer .tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name)); }
 
+
+/* ============ GitHub Releases 更新 ============ */
+function compareVersions(a,b){
+  const nums=s=>String(s||'').replace(/^v/i,'').split(/[^0-9]+/).filter(Boolean).map(x=>parseInt(x,10)||0);
+  const x=nums(a), y=nums(b), n=Math.max(x.length,y.length);
+  for(let i=0;i<n;i++){ const xv=x[i]||0, yv=y[i]||0; if(xv!==yv) return xv>yv?1:-1; }
+  return 0;
+}
+function currentAppVersion(){
+  try{ if(window.Android && window.Android.appVersion) return window.Android.appVersion(); }catch(e){}
+  return window.APP_VERSION||'0.0.0';
+}
+function refreshAppVersion(){
+  const v=currentAppVersion();
+  const a=$('#appVer'); if(a) a.textContent='版本 '+v;
+  const b=$('#appVerShelf'); if(b) b.textContent='镜阅 Speculum · v'+v;
+}
+let lastUpdateInfo=null;
+async function checkForUpdate(manual=true){
+  const msg=$('#updateMsg'); const set=s=>{ if(msg) msg.textContent=s; };
+  set('正在检查更新…');
+  try{
+    let info=null;
+    if(window.Android && window.Android.checkUpdate){
+      info=JSON.parse(window.Android.checkUpdate());
+    }else{
+      const r=await fetch('https://api.github.com/repos/BowiEgo/Speculum/releases/latest',{headers:{Accept:'application/vnd.github+json'}});
+      if(!r.ok) throw new Error('GitHub HTTP '+r.status);
+      const o=await r.json();
+      const apk=(o.assets||[]).find(a=>/\.apk$/i.test(a.name||''));
+      const cur=currentAppVersion();
+      info={current:cur,tag:o.tag_name||'',name:o.name||'',notes:o.body||'',htmlUrl:o.html_url||'',apkUrl:apk?apk.browser_download_url:'',apkName:apk?apk.name:'',hasUpdate:compareVersions(o.tag_name||'',cur)>0};
+    }
+    if(!info || info.error){ set('检查失败：'+((info&&info.error)||'未知错误')); if(manual) toast('检查更新失败'); return; }
+    lastUpdateInfo=info;
+    if(!info.hasUpdate){ set('当前已是最新版本 '+(info.current||'')); if(manual) toast('已是最新版本'); return; }
+    set('发现新版本 '+info.tag);
+    if(window.Android && window.Android.downloadAndInstall && info.apkUrl){
+      const ok=confirm('发现新版本 '+info.tag+(info.name?'\n'+info.name:'')+'\n\n是否下载并安装？');
+      if(ok){ set('开始下载更新…'); window.Android.downloadAndInstall(info.apkUrl, info.apkName||'speculum-update.apk'); }
+    }else if(info.htmlUrl){
+      if(manual) window.open(info.htmlUrl,'_blank','noopener');
+    }
+  }catch(e){ set('检查失败：'+(e&&e.message||e)); if(manual) toast('检查更新失败'); }
+}
+window.__updateStatus=function(s){
+  let o; try{ o=JSON.parse(s); }catch(e){ return; }
+  const msg=$('#updateMsg'); if(msg) msg.textContent=o.message||'';
+  if(o.state==='error'||o.state==='permission') toast(o.message||'更新失败');
+  else if(o.state==='installing') toast('下载完成，准备安装');
+};
+
 function bindUI(){
   // top bar
   $('#btn-shelf').onclick=showShelf;
@@ -62,6 +114,8 @@ function bindUI(){
     if(next) toast('已进入沉浸模式 · 轻点空白处退出', 2200);
   };
   $('#btn-settings').onclick=()=>$('#settings').classList.add('on');
+  $('#btn-check-update').onclick=()=>checkForUpdate(true);
+  $('#btn-check-update-shelf').onclick=()=>checkForUpdate(true);
   $('#btn-search').onclick=()=>{ const b=$('#searchbar'); b.classList.toggle('on'); if(b.classList.contains('on'))$('#searchInput').focus(); else {clearSearch();} };
   $('#searchClose').onclick=()=>{ $('#searchbar').classList.remove('on'); clearSearch(); };
   $('#searchInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); if(e.shiftKey)jumpHit(hitI-1); else if(hitI<hits.length-1)jumpHit(hitI+1); else {doSearch($('#searchInput').value.trim());} } if(e.key==='Escape'){ $('#searchbar').classList.remove('on'); clearSearch(); } });
@@ -223,6 +277,7 @@ async function seedSample(open){
   // 确保每次进入书架时先同步非沉浸状态给安卓壳
   setImmersive(false);
 
+  refreshAppVersion();
   renderShelf(); renderNotesPanel();
   document.body.classList.add('shelf-open');
   const m=/^#\/read\/(.+)$/.exec(location.hash||'');

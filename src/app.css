@@ -135,7 +135,10 @@ body.shelf-open #progbar{display:none!important}
 
 /* ---------- bookshelf ---------- */
 #shelf{max-width:1080px;margin:0 auto;padding:2rem 1.25rem 4rem}
-#shelf h1{font-family:var(--font-serif);font-size:1.55em;font-weight:600;letter-spacing:.01em;margin:.2rem 0 .35rem}
+#shelf h1{font-family:var(--font-serif);font-size:1.55em;font-weight:600;letter-spacing:.01em;margin:.2rem 0 .35rem;display:flex;align-items:center;gap:.55rem}
+.app-logo{width:38px;height:38px;border-radius:10px;box-shadow:var(--shadow-control);flex:none}
+.shelf-foot{display:flex;align-items:center;gap:.5rem;margin-top:1.4rem;font-family:var(--font-sans)}
+#updateMsg{margin-top:.25rem;line-height:1.5;min-height:1.2em}
 #shelf .lede{color:var(--text-secondary);font-size:13px;line-height:1.8;margin:0 0 1.25rem;max-width:64ch}
 #drop{border:1px dashed var(--border-hairline);border-radius:6px;background:var(--bg-surface);color:var(--text-secondary);
   padding:1.1rem 1rem;text-align:center;font-size:13px;display:flex;gap:.6rem;align-items:center;justify-content:center;flex-wrap:wrap}
