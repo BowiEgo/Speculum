@@ -48,12 +48,21 @@ function renderGutter(pid){
 function s__marks(pid){ return SCOL.some(s=>s.pid===pid && s.start>=0); }
 
 /* --- 划词高亮：把引文在段落文本中包 <mark> --- */
+function markPartsForPid(pid){
+  const out=[];
+  for(const s of SCOL){
+    if(s.parts && s.parts.length){
+      for(const p of s.parts) if(p.pid===pid && p.start>=0 && p.end>p.start) out.push({s,start:p.start,end:p.end});
+    } else if(s.pid===pid && s.start>=0 && s.end>s.start) out.push({s,start:s.start,end:s.end});
+  }
+  return out;
+}
 function applyMarks(pid){
   const pel=R.paraEl.get(pid)||R.selEl.get(pid); if(!pel)return;
   const cont=pel.querySelector('.stext, .ptext'); if(!cont)return;
   // reset previous marks
   cont.querySelectorAll('mark.mark').forEach(m=>{const p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);p.normalize&&p.normalize();});
-  SCOL.filter(s=>s.pid===pid && s.start>=0 && s.end>s.start).forEach(s=>wrapRange(cont,s.start,s.end,{'data-id':s.id,'class':'mark c-'+(s.color||'amber')}));
+  markPartsForPid(pid).forEach(({s,start,end})=>wrapRange(cont,start,end,{'data-id':s.id,'class':'mark c-'+(s.color||'amber')}));
   cont.querySelectorAll('mark.mark').forEach(m=>{ m.onclick=e=>{ e.stopPropagation(); openHlBar(m); }; });
 }
 function textNodes(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const out=[];let n;while(n=w.nextNode())out.push(n);return out;}
@@ -73,24 +82,55 @@ function wrapRange(cont,start,end,attrs){
 let selInfo=null;
 function getSelectionInfo(){
   const sel=getSelection(); if(!sel||sel.isCollapsed)return null;
-  const a=sel.anchorNode,b=sel.focusNode;
-  const pa=a.nodeType===1?a:a.parentElement, pb=b.nodeType===1?b:b.parentElement;
-  const pel=pa.closest('.selblock'), pel2=pb.closest('.selblock');
-  if(!pel||!pel2||pel!==pel2)return null;
-  const cont=pel.querySelector('.stext, .ptext');
-  if(!cont||!cont.contains(a)||!cont.contains(b))return null;
   const range=sel.getRangeAt(0);
-  const pre=range.cloneRange(); pre.selectNodeContents(cont); pre.setEnd(range.startContainer,range.startOffset);
-  const start=pre.toString().length, end=start+sel.toString().length;
-  return {pid:pel.dataset.pid,start,end,quote:sel.toString()};
+  const parts=[];
+  const blocks=[...document.querySelectorAll('#stage .selblock')];
+  for(const pel of blocks){
+    const cont=pel.querySelector('.stext, .ptext'); if(!cont) continue;
+    if(!range.intersectsNode(cont)) continue;
+    const pid=pel.dataset.pid; if(!pid) continue;
+    let start=0, end=cont.textContent.length;
+    const a=range.startContainer, b=range.endContainer;
+    if(cont.contains(a)){
+      const pre=range.cloneRange(); pre.selectNodeContents(cont); pre.setEnd(a,range.startOffset);
+      start=pre.toString().length;
+    }
+    if(cont.contains(b)){
+      const pre=range.cloneRange(); pre.selectNodeContents(cont); pre.setEnd(b,range.endOffset);
+      end=pre.toString().length;
+    }
+    if(end>start){
+      const q=cont.textContent.slice(start,end);
+      if(q.length) parts.push({pid,start,end,quote:q});
+    }
+  }
+  if(!parts.length) return null;
+  const quote=sel.toString()||parts.map(p=>p.quote).join('');
+  if(parts.length===1){ const p=parts[0]; return {pid:p.pid,start:p.start,end:p.end,quote,parts}; }
+  return {multi:true,pid:parts[0].pid,start:parts[0].start,end:parts[0].end,quote,parts};
 }
 function showSelTool(){
   const info=getSelectionInfo(); const t=$('#seltool');
   if(!info){t.classList.remove('on');selInfo=null;return;}
   selInfo=info;
-  const r=getSelection().getRangeAt(0).getBoundingClientRect();
-  t.style.left=Math.max(8,r.left+scrollX+r.width/2-140)+'px';
-  t.style.top=(r.top+scrollY-48)+'px'; t.classList.add('on');
+  const sel=getSelection(); const range=sel.getRangeAt(0);
+  const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
+  const first=rects[0]||range.getBoundingClientRect();
+  const last=rects[rects.length-1]||first;
+  t.classList.add('on');
+  const tw=t.offsetWidth, th=t.offsetHeight;
+  const vw=window.innerWidth, vh=window.innerHeight, M=8, GAP=10;
+  let below=false;
+  let top=first.top - th - GAP;
+  let anchor=first;
+  if(top<M){ top=last.bottom + GAP; below=true; anchor=last; }
+  if(top+th>vh-M){ top=Math.max(M, vh-th-M); }
+  const center=anchor.left+anchor.width/2;
+  const left=Math.max(M, Math.min(vw-tw-M, center - tw/2));
+  t.style.left=Math.round(left)+'px';
+  t.style.top=Math.round(top)+'px';
+  t.style.setProperty('--arrow-x', Math.round(Math.max(14, Math.min(tw-14, center-left)))+'px');
+  t.classList.toggle('below', below);
 }
 function bindScholia(){
   document.addEventListener('mouseup',()=>setTimeout(showSelTool,10));
@@ -104,19 +144,21 @@ function bindScholia(){
     if(info) addHighlightOnly(info, b.dataset.color);
   });
   $('#tool-note').onclick=()=>{ const info=selInfo||getSelectionInfo(); $('#seltool').classList.remove('on'); getSelection().removeAllRanges();
-    if(info) openEditor({pid:info.pid,start:info.start,end:info.end,quote:info.quote,color:'amber',kind:'想法',text:''}); };
+    if(info) openEditor({pid:info.pid,start:info.start,end:info.end,quote:info.quote,parts:info.multi?info.parts:undefined,color:'amber',kind:'想法',text:''}); };
   $('#tool-copy').onclick=()=>{ const info=selInfo||getSelectionInfo(); $('#seltool').classList.remove('on');
     if(info) copyText(info.quote).then(ok=>toast(ok?'已复制':'复制失败')); };
   $('#tool-para').onclick=()=>{ const info=selInfo||getSelectionInfo(); $('#seltool').classList.remove('on'); getSelection().removeAllRanges();
-    if(info) openEditor({pid:info.pid,start:-1,end:-1,quote:info.quote,color:'amber',kind:'夹批',text:''}); };
+    if(info) openEditor({pid:info.pid,start:-1,end:-1,quote:info.quote,parts:info.multi?info.parts:undefined,color:'amber',kind:'夹批',text:''}); };
   bindHighlightBar();
 }
 
 /* --- 只划线、不留笔记；点划线可补写想法 / 换色 / 撤销 --- */
 function addHighlightOnly(info,color){
-  curScholia().push({id:uid('s'),pid:info.pid,start:info.start,end:info.end,quote:info.quote,
-    color:color||'amber',kind:'划线',text:'',ts:now(),collapsed:true});
-  saveScholia(); renderGutter(info.pid); renderNotesPanel(); toast('已划线 · 点击可写想法');
+  const note={id:uid('s'),pid:info.pid,start:info.start,end:info.end,quote:info.quote,
+    color:color||'amber',kind:'划线',text:'',ts:now(),collapsed:true};
+  if(info.multi && info.parts) note.parts=info.parts;
+  curScholia().push(note);
+  saveScholia(); renderGutter(info.pid); renderScholiaAll(); renderNotesPanel(); toast('已划线 · 点击可写想法');
 }
 let HL=null; // 当前操作的划线
 function openHlBar(markEl){
@@ -159,8 +201,8 @@ function saveEditor(){
   const kind=$$('#ed-kinds button').find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.kind||'夹批';
   const color=$$('#ed-colors button').find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.color||'amber';
   if(editing.id){ Object.assign(editing,{text,kind,color,ts:now(),collapsed:false}); }
-  else { curScholia().push({id:uid('s'),pid:editing.pid,start:editing.start,end:editing.end,quote:editing.quote,
-        color,kind,text,ts:now(),collapsed:false}); }
+  else { const note={id:uid('s'),pid:editing.pid,start:editing.start,end:editing.end,quote:editing.quote,
+        color,kind,text,ts:now(),collapsed:false}; if(editing.parts) note.parts=editing.parts; curScholia().push(note); }
   saveScholia(); closeEditor(true); renderGutter(editing?editing.pid:R.paraIndex[0]); renderScholiaAll(); renderNotesPanel(); toast('已保存');
 }
 function editScholia(s,card){ openEditor(s); dirty=false; }

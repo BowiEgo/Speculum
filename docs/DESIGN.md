@@ -1,7 +1,7 @@
 # 镜阅（Speculum）· 安卓阅读器 —— 实现思路（方案分析）
 
 > 目标：安卓手机上的离线阅读器。书 = 规范化的 `.md`；书架 + 原文/译文/笺注/目录四类结构；
-> 笔记可持久化、可与 md 一起导出/导入；排版与交互对齐 Scholium 原项目（去 PDF / OCR / AI / 词典）。
+> 笔记可持久化、可与 md 一起导出/导入；排版与交互面向离线学术阅读（去 PDF / OCR / AI / 词典）。
 
 ## 1. 形态与外壳
 
@@ -18,13 +18,13 @@
 - 壳内必须有：JS、DOM Storage、`allowFileAccess` 关闭（走 SAF）、`onBackPressed` 接管、edge-to-edge + `WindowInsets`、横竖屏、禁止缩放闪屏、长按选区接管。
 - 文件出入口一律 **SAF**：`ACTION_OPEN_DOCUMENT`（导入 md / 笔记包）、`ACTION_CREATE_DOCUMENT`（导出）。
 
-## 2. 书的格式：`scholium.book/v1`
+## 2. 书的格式：`speculum.book/v1`
 
 一本书 = **一个 md 文件**（可导出可传阅），三层结构在同一文件内，用 `role` 明确切分：
 
 ```markdown
 ---
-schema: scholium.book/v1
+schema: speculum.book/v1
 id: das-kapital-1867
 title: 资本论 第一卷
 authors: [Karl Marx]
@@ -81,7 +81,7 @@ Settings { theme: paper|dark, size, leading, measure, font }
 2. 无 ID：现有 DP（同语言 bigram 相似度；跨语言用长度轮廓），容差窗口 ±26。
 3. 手动重锚：写进 sidecar `align.overrides`，并可选回写 md 的 `{#id}`。
 
-## 5. 交互对齐 Scholium（去掉 PDF/AI/词典）
+## 5. 交互设计（去掉 PDF/AI/词典）
 
 - **样式**：直接 `@import` 其 `styles/tokens.css`（`--bg-canvas #f6f2ea`、`--accent-gold #966f2d`、`--accent-vermilion #9e3e2d`、`--text-primary` 等），正文 68ch、16px/1.85、标题 serif、引用 2px 朱砂左边、dark 主题 `#0c1727`。
 - **壳层**：顶栏（左：目录；中：书名/版本；右：搜索·笔记·Aa·沉浸）、右侧抽屉（笔记）、目录抽屉（左）、划词工具条（三色 + 摘录 + 段落夹批）、段下夹批卡片（三色左条 + 题头 + 引文 + 操作）。

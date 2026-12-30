@@ -136,17 +136,22 @@ function renderBook(){
         const ob=el('button',{class:'origbtn'+(o?'':' missing'),'aria-expanded':String(open)},
           (o? (open?'原文 ▾':'原文 ▸') : '原文缺'));
         const makeOrigEl=ov=>{
-          const od=el('div',{class:'orig'}, ov.html);
+          const selPid='orig-'+b.oid;
+          const od=el('div',{class:'orig selblock','data-pid':selPid});
           od.dataset.oid=b.oid;
-          const rawText=od.textContent||'';
+          const st=el('div',{class:'origtext stext'}, ov.html);
+          od.appendChild(st);
+          const rawText=st.textContent||'';
           const cp=el('button',{class:'origcopy','title':'复制原文'},'复制');
           cp.onclick=e=>{ e.stopPropagation(); copyText(rawText).then(ok=>toast(ok?'已复制原文':'复制失败')); };
           od.appendChild(cp);
+          od.appendChild(el('div',{class:'gutter'}));
+          R.selEl.set(selPid, od);
           return od;
         };
         ob.onclick=e=>{ e.stopPropagation(); if(!o)return;
           const ex=w.querySelector('.orig');
-          if(ex){ ex.remove(); R.origOpen.delete(b.oid); ob.textContent='原文 ▸'; ob.setAttribute('aria-expanded','false'); }
+          if(ex){ R.selEl.delete('orig-'+b.oid); ex.remove(); R.origOpen.delete(b.oid); ob.textContent='原文 ▸'; ob.setAttribute('aria-expanded','false'); }
           else{ const od=makeOrigEl(o); ob.after(od);
                 R.origOpen.add(b.oid); ob.textContent='原文 ▾'; ob.setAttribute('aria-expanded','true'); }
         };

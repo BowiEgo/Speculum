@@ -392,7 +392,7 @@ class MainActivity : AppCompatActivity() {
                 }
             } catch (_: Exception) {}
             if (all.isNotEmpty()) uri = all[0]
-            // 清理重复的历史备份文件（如 scholium-backup(1).json）
+            // 清理重复的历史备份文件
             for (i in 1 until all.size) {
                 try { resolver.delete(all[i], null, null) } catch (_: Exception) {}
             }

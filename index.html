@@ -95,7 +95,7 @@
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", monospace;
 }
 
-@keyframes scholium-pulse {
+@keyframes speculum-pulse {
   0% {
     box-shadow: 0 0 0 0 rgba(158, 62, 45, 0.48);
     background-color: rgba(158, 62, 45, 0.24);
@@ -378,7 +378,7 @@ body.shelf-open #progbar{display:none!important}
 .para .ptext.blk-list,.para .ptext.blk-quote,.para .ptext.blk-code,.para .ptext.blk-html{text-indent:0}
 .para .ptext.blk-quote p{text-indent:2em;margin:0 0 .55em}
 .para .ptext.blk-list li{margin:.35em 0;line-height:var(--guide-leading,1.88)}
-.para.flash{animation:scholium-pulse 1.3s ease}
+.para.flash{animation:speculum-pulse 1.3s ease}
 .para .pnum{position:absolute;left:-2.9em;top:.5em;width:2.4em;text-align:right;font-family:var(--font-mono);
   font-size:10.5px;color:var(--text-muted);opacity:.55;user-select:none;letter-spacing:0}
 .para:hover .pnum{opacity:1;color:var(--accent-gold)}
@@ -418,7 +418,7 @@ body.nonums .para .pnum{display:none}
   font-size:.92em;line-height:1.8;text-indent:0}
 .anncard.mounted{margin:.18rem 0 1.15rem}
 .anncard.mounted + .anncard.mounted{margin-top:.35rem}
-.anncard.flash{animation:scholium-pulse 1.3s ease}
+.anncard.flash{animation:speculum-pulse 1.3s ease}
 .anncard.collapsed{padding-bottom:.55rem}
 .anncard.collapsed .annsec{display:none}
 .annh{display:flex;flex-direction:column;gap:.32rem;margin:-.2rem -.35rem .45rem;padding:.25rem .35rem .35rem;
@@ -481,13 +481,18 @@ a.jump:hover{color:var(--accent-gold)}
 .theme-sw[aria-pressed=true]{border-color:var(--accent-gold);color:var(--accent-gold);background:var(--accent-gold-soft)}
 
 /* ---------- selection toolbar ---------- */
-#seltool{position:absolute;z-index:90;display:none;gap:.1rem;background:var(--bg-elevated);border:1px solid var(--border-hairline);
-  border-radius:6px;padding:.25rem;box-shadow:var(--shadow-card-hover);font-family:var(--font-sans)}
+#seltool{position:fixed;z-index:92;display:none;gap:.08rem;align-items:center;background:var(--bg-elevated);
+  border:1px solid var(--border-hairline);border-radius:999px;padding:.26rem .38rem;
+  box-shadow:var(--shadow-card-hover);font-family:var(--font-sans)}
 #seltool.on{display:flex}
-#seltool button{border:0;background:transparent;color:var(--text-secondary);padding:.28rem .5rem;border-radius:4px;font-size:12px}
+#seltool::after{content:"";position:absolute;left:var(--arrow-x,50%);bottom:-6px;width:10px;height:10px;
+  background:var(--bg-elevated);border-right:1px solid var(--border-hairline);border-bottom:1px solid var(--border-hairline);
+  transform:translateX(-50%) rotate(45deg)}
+#seltool.below::after{top:-6px;bottom:auto;transform:translateX(-50%) rotate(225deg)}
+#seltool button{border:0;background:transparent;color:var(--text-secondary);padding:.24rem .42rem;border-radius:999px;font-size:11.5px;line-height:1.25;min-height:0}
 #seltool button:hover{background:var(--bg-hover);color:var(--text-primary)}
-#seltool .sep{width:1px;background:var(--border-hairline);margin:.25rem .15rem}
-#seltool .sw{width:13px;height:13px;border-radius:50%;display:inline-block;border:1px solid var(--border-hairline)}
+#seltool .sep{width:1px;height:18px;background:var(--border-hairline);margin:0 .12rem}
+#seltool .sw{width:15px;height:15px;border-radius:50%;display:inline-block;border:1px solid var(--border-hairline)}
 
 /* ---------- parallel versions ---------- */
 .pv-toggle{font-family:var(--font-sans);font-size:11px;color:var(--text-muted);border:0;background:transparent;padding:.06rem 0;
@@ -618,9 +623,9 @@ mark.hit.cur{outline:1px solid var(--accent-vermilion)}
   .icon{width:38px;height:38px}
   .para .pnum{left:auto;right:0;top:-.7em;width:auto;opacity:.45}
   .doc table{white-space:nowrap}
-  #seltool{position:fixed!important;left:50%!important;top:auto!important;bottom:calc(.85rem + var(--safe-bottom))!important;
-    transform:translateX(-50%);max-width:94vw;padding:.35rem}
-  #seltool button{padding:.45rem .6rem;font-size:13px}
+  #seltool button{padding:.36rem .48rem;font-size:12px}
+  #seltool .sw{width:16px;height:16px}
+  .orig .gutter{font-style:normal}
   #fnpop{max-width:calc(100vw - 1rem)}
   .modal{padding:.6rem}
   .cards{grid-template-columns:1fr}
@@ -629,6 +634,7 @@ mark.hit.cur{outline:1px solid var(--accent-vermilion)}
 @media print{#bar,#progbar,#side,.drawer,#seltool,#toast{display:none!important}#main{padding:0}#stageWrap{max-width:none;padding:0}}
 
 /* ---------- 原文对照折叠按钮 ---------- */
+.orig .gutter{font-style:normal}
 .origbtn{display:inline-flex;align-items:center;gap:.2rem;font-family:var(--font-sans);font-size:10px;line-height:1.35;
   border:1px solid var(--border-hairline);border-radius:999px;padding:0 .36rem;margin:-.5em 0 .45em;
   color:var(--text-muted);background:var(--bg-surface);cursor:pointer}
@@ -1111,7 +1117,7 @@ window.MD=(()=>{
 const S={
   books:[],            // [{id,title,author,createdAt,updatedAt,chars,paras,words,progress}]
   cur:null,            // {meta, parsed, versions:[{id,title,parsed}]}
-  scholia:{},          // bookId -> [scholium]
+  scholia:{},          // bookId -> [个人笔记]
   chats:{},            // bookId -> [{role,text,ts,quote}]
   settings:{theme:'paper',fs:17,lh:1.88,wrap:'68',bi:'both',immersive:false,showNums:true,showRuby:true,rubyFit:true,
             ai:{provider:'mock',baseUrl:'https://api.deepseek.com/v1',key:'',model:'deepseek-chat',effort:'medium',temperature:0.3}},
@@ -1395,17 +1401,22 @@ function renderBook(){
         const ob=el('button',{class:'origbtn'+(o?'':' missing'),'aria-expanded':String(open)},
           (o? (open?'原文 ▾':'原文 ▸') : '原文缺'));
         const makeOrigEl=ov=>{
-          const od=el('div',{class:'orig'}, ov.html);
+          const selPid='orig-'+b.oid;
+          const od=el('div',{class:'orig selblock','data-pid':selPid});
           od.dataset.oid=b.oid;
-          const rawText=od.textContent||'';
+          const st=el('div',{class:'origtext stext'}, ov.html);
+          od.appendChild(st);
+          const rawText=st.textContent||'';
           const cp=el('button',{class:'origcopy','title':'复制原文'},'复制');
           cp.onclick=e=>{ e.stopPropagation(); copyText(rawText).then(ok=>toast(ok?'已复制原文':'复制失败')); };
           od.appendChild(cp);
+          od.appendChild(el('div',{class:'gutter'}));
+          R.selEl.set(selPid, od);
           return od;
         };
         ob.onclick=e=>{ e.stopPropagation(); if(!o)return;
           const ex=w.querySelector('.orig');
-          if(ex){ ex.remove(); R.origOpen.delete(b.oid); ob.textContent='原文 ▸'; ob.setAttribute('aria-expanded','false'); }
+          if(ex){ R.selEl.delete('orig-'+b.oid); ex.remove(); R.origOpen.delete(b.oid); ob.textContent='原文 ▸'; ob.setAttribute('aria-expanded','false'); }
           else{ const od=makeOrigEl(o); ob.after(od);
                 R.origOpen.add(b.oid); ob.textContent='原文 ▾'; ob.setAttribute('aria-expanded','true'); }
         };
@@ -1746,12 +1757,21 @@ function renderGutter(pid){
 function s__marks(pid){ return SCOL.some(s=>s.pid===pid && s.start>=0); }
 
 /* --- 划词高亮：把引文在段落文本中包 <mark> --- */
+function markPartsForPid(pid){
+  const out=[];
+  for(const s of SCOL){
+    if(s.parts && s.parts.length){
+      for(const p of s.parts) if(p.pid===pid && p.start>=0 && p.end>p.start) out.push({s,start:p.start,end:p.end});
+    } else if(s.pid===pid && s.start>=0 && s.end>s.start) out.push({s,start:s.start,end:s.end});
+  }
+  return out;
+}
 function applyMarks(pid){
   const pel=R.paraEl.get(pid)||R.selEl.get(pid); if(!pel)return;
   const cont=pel.querySelector('.stext, .ptext'); if(!cont)return;
   // reset previous marks
   cont.querySelectorAll('mark.mark').forEach(m=>{const p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);p.normalize&&p.normalize();});
-  SCOL.filter(s=>s.pid===pid && s.start>=0 && s.end>s.start).forEach(s=>wrapRange(cont,s.start,s.end,{'data-id':s.id,'class':'mark c-'+(s.color||'amber')}));
+  markPartsForPid(pid).forEach(({s,start,end})=>wrapRange(cont,start,end,{'data-id':s.id,'class':'mark c-'+(s.color||'amber')}));
   cont.querySelectorAll('mark.mark').forEach(m=>{ m.onclick=e=>{ e.stopPropagation(); openHlBar(m); }; });
 }
 function textNodes(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const out=[];let n;while(n=w.nextNode())out.push(n);return out;}
@@ -1771,24 +1791,55 @@ function wrapRange(cont,start,end,attrs){
 let selInfo=null;
 function getSelectionInfo(){
   const sel=getSelection(); if(!sel||sel.isCollapsed)return null;
-  const a=sel.anchorNode,b=sel.focusNode;
-  const pa=a.nodeType===1?a:a.parentElement, pb=b.nodeType===1?b:b.parentElement;
-  const pel=pa.closest('.selblock'), pel2=pb.closest('.selblock');
-  if(!pel||!pel2||pel!==pel2)return null;
-  const cont=pel.querySelector('.stext, .ptext');
-  if(!cont||!cont.contains(a)||!cont.contains(b))return null;
   const range=sel.getRangeAt(0);
-  const pre=range.cloneRange(); pre.selectNodeContents(cont); pre.setEnd(range.startContainer,range.startOffset);
-  const start=pre.toString().length, end=start+sel.toString().length;
-  return {pid:pel.dataset.pid,start,end,quote:sel.toString()};
+  const parts=[];
+  const blocks=[...document.querySelectorAll('#stage .selblock')];
+  for(const pel of blocks){
+    const cont=pel.querySelector('.stext, .ptext'); if(!cont) continue;
+    if(!range.intersectsNode(cont)) continue;
+    const pid=pel.dataset.pid; if(!pid) continue;
+    let start=0, end=cont.textContent.length;
+    const a=range.startContainer, b=range.endContainer;
+    if(cont.contains(a)){
+      const pre=range.cloneRange(); pre.selectNodeContents(cont); pre.setEnd(a,range.startOffset);
+      start=pre.toString().length;
+    }
+    if(cont.contains(b)){
+      const pre=range.cloneRange(); pre.selectNodeContents(cont); pre.setEnd(b,range.endOffset);
+      end=pre.toString().length;
+    }
+    if(end>start){
+      const q=cont.textContent.slice(start,end);
+      if(q.length) parts.push({pid,start,end,quote:q});
+    }
+  }
+  if(!parts.length) return null;
+  const quote=sel.toString()||parts.map(p=>p.quote).join('');
+  if(parts.length===1){ const p=parts[0]; return {pid:p.pid,start:p.start,end:p.end,quote,parts}; }
+  return {multi:true,pid:parts[0].pid,start:parts[0].start,end:parts[0].end,quote,parts};
 }
 function showSelTool(){
   const info=getSelectionInfo(); const t=$('#seltool');
   if(!info){t.classList.remove('on');selInfo=null;return;}
   selInfo=info;
-  const r=getSelection().getRangeAt(0).getBoundingClientRect();
-  t.style.left=Math.max(8,r.left+scrollX+r.width/2-140)+'px';
-  t.style.top=(r.top+scrollY-48)+'px'; t.classList.add('on');
+  const sel=getSelection(); const range=sel.getRangeAt(0);
+  const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
+  const first=rects[0]||range.getBoundingClientRect();
+  const last=rects[rects.length-1]||first;
+  t.classList.add('on');
+  const tw=t.offsetWidth, th=t.offsetHeight;
+  const vw=window.innerWidth, vh=window.innerHeight, M=8, GAP=10;
+  let below=false;
+  let top=first.top - th - GAP;
+  let anchor=first;
+  if(top<M){ top=last.bottom + GAP; below=true; anchor=last; }
+  if(top+th>vh-M){ top=Math.max(M, vh-th-M); }
+  const center=anchor.left+anchor.width/2;
+  const left=Math.max(M, Math.min(vw-tw-M, center - tw/2));
+  t.style.left=Math.round(left)+'px';
+  t.style.top=Math.round(top)+'px';
+  t.style.setProperty('--arrow-x', Math.round(Math.max(14, Math.min(tw-14, center-left)))+'px');
+  t.classList.toggle('below', below);
 }
 function bindScholia(){
   document.addEventListener('mouseup',()=>setTimeout(showSelTool,10));
@@ -1802,19 +1853,21 @@ function bindScholia(){
     if(info) addHighlightOnly(info, b.dataset.color);
   });
   $('#tool-note').onclick=()=>{ const info=selInfo||getSelectionInfo(); $('#seltool').classList.remove('on'); getSelection().removeAllRanges();
-    if(info) openEditor({pid:info.pid,start:info.start,end:info.end,quote:info.quote,color:'amber',kind:'想法',text:''}); };
+    if(info) openEditor({pid:info.pid,start:info.start,end:info.end,quote:info.quote,parts:info.multi?info.parts:undefined,color:'amber',kind:'想法',text:''}); };
   $('#tool-copy').onclick=()=>{ const info=selInfo||getSelectionInfo(); $('#seltool').classList.remove('on');
     if(info) copyText(info.quote).then(ok=>toast(ok?'已复制':'复制失败')); };
   $('#tool-para').onclick=()=>{ const info=selInfo||getSelectionInfo(); $('#seltool').classList.remove('on'); getSelection().removeAllRanges();
-    if(info) openEditor({pid:info.pid,start:-1,end:-1,quote:info.quote,color:'amber',kind:'夹批',text:''}); };
+    if(info) openEditor({pid:info.pid,start:-1,end:-1,quote:info.quote,parts:info.multi?info.parts:undefined,color:'amber',kind:'夹批',text:''}); };
   bindHighlightBar();
 }
 
 /* --- 只划线、不留笔记；点划线可补写想法 / 换色 / 撤销 --- */
 function addHighlightOnly(info,color){
-  curScholia().push({id:uid('s'),pid:info.pid,start:info.start,end:info.end,quote:info.quote,
-    color:color||'amber',kind:'划线',text:'',ts:now(),collapsed:true});
-  saveScholia(); renderGutter(info.pid); renderNotesPanel(); toast('已划线 · 点击可写想法');
+  const note={id:uid('s'),pid:info.pid,start:info.start,end:info.end,quote:info.quote,
+    color:color||'amber',kind:'划线',text:'',ts:now(),collapsed:true};
+  if(info.multi && info.parts) note.parts=info.parts;
+  curScholia().push(note);
+  saveScholia(); renderGutter(info.pid); renderScholiaAll(); renderNotesPanel(); toast('已划线 · 点击可写想法');
 }
 let HL=null; // 当前操作的划线
 function openHlBar(markEl){
@@ -1857,8 +1910,8 @@ function saveEditor(){
   const kind=$$('#ed-kinds button').find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.kind||'夹批';
   const color=$$('#ed-colors button').find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.color||'amber';
   if(editing.id){ Object.assign(editing,{text,kind,color,ts:now(),collapsed:false}); }
-  else { curScholia().push({id:uid('s'),pid:editing.pid,start:editing.start,end:editing.end,quote:editing.quote,
-        color,kind,text,ts:now(),collapsed:false}); }
+  else { const note={id:uid('s'),pid:editing.pid,start:editing.start,end:editing.end,quote:editing.quote,
+        color,kind,text,ts:now(),collapsed:false}; if(editing.parts) note.parts=editing.parts; curScholia().push(note); }
   saveScholia(); closeEditor(true); renderGutter(editing?editing.pid:R.paraIndex[0]); renderScholiaAll(); renderNotesPanel(); toast('已保存');
 }
 function editScholia(s,card){ openEditor(s); dirty=false; }

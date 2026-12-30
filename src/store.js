@@ -2,7 +2,7 @@
 const S={
   books:[],            // [{id,title,author,createdAt,updatedAt,chars,paras,words,progress}]
   cur:null,            // {meta, parsed, versions:[{id,title,parsed}]}
-  scholia:{},          // bookId -> [scholium]
+  scholia:{},          // bookId -> [个人笔记]
   chats:{},            // bookId -> [{role,text,ts,quote}]
   settings:{theme:'paper',fs:17,lh:1.88,wrap:'68',bi:'both',immersive:false,showNums:true,showRuby:true,rubyFit:true,
             ai:{provider:'mock',baseUrl:'https://api.deepseek.com/v1',key:'',model:'deepseek-chat',effort:'medium',temperature:0.3}},
