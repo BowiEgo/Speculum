@@ -104,7 +104,11 @@ function getSelectionInfo(){
       if(q.length) parts.push({pid,start,end,quote:q});
     }
   }
-  if(!parts.length) return null;
+  if(!parts.length){
+    const q=sel.toString();
+    if(!q.trim()) return null;
+    return {fallback:true,pid:null,start:-1,end:-1,quote:q,parts:[]};
+  }
   const quote=sel.toString()||parts.map(p=>p.quote).join('');
   if(parts.length===1){ const p=parts[0]; return {pid:p.pid,start:p.start,end:p.end,quote,parts}; }
   return {multi:true,pid:parts[0].pid,start:parts[0].start,end:parts[0].end,quote,parts};
@@ -140,14 +144,20 @@ function bindScholia(){
     clearTimeout(window._selT); window._selT=setTimeout(()=>{ if(getSelectionInfo())showSelTool(); },120);});
   // 微信读书式：点颜色 = 直接划线（可不写想法）
   $$('#seltool [data-color]').forEach(b=>b.onclick=()=>{
-    const info=selInfo||getSelectionInfo(); $('#seltool').classList.remove('on'); getSelection().removeAllRanges();
+    const info=selInfo||getSelectionInfo(); $('#seltool').classList.remove('on');
+    if(info && info.fallback){ toast('该区域仅支持复制'); return; }
+    getSelection().removeAllRanges();
     if(info) addHighlightOnly(info, b.dataset.color);
   });
-  $('#tool-note').onclick=()=>{ const info=selInfo||getSelectionInfo(); $('#seltool').classList.remove('on'); getSelection().removeAllRanges();
+  $('#tool-note').onclick=()=>{ const info=selInfo||getSelectionInfo(); $('#seltool').classList.remove('on');
+    if(info && info.fallback){ toast('该区域仅支持复制'); return; }
+    getSelection().removeAllRanges();
     if(info) openEditor({pid:info.pid,start:info.start,end:info.end,quote:info.quote,parts:info.multi?info.parts:undefined,color:'amber',kind:'想法',text:''}); };
   $('#tool-copy').onclick=()=>{ const info=selInfo||getSelectionInfo(); $('#seltool').classList.remove('on');
     if(info) copyText(info.quote).then(ok=>toast(ok?'已复制':'复制失败')); };
-  $('#tool-para').onclick=()=>{ const info=selInfo||getSelectionInfo(); $('#seltool').classList.remove('on'); getSelection().removeAllRanges();
+  $('#tool-para').onclick=()=>{ const info=selInfo||getSelectionInfo(); $('#seltool').classList.remove('on');
+    if(info && info.fallback){ toast('该区域仅支持复制'); return; }
+    getSelection().removeAllRanges();
     if(info) openEditor({pid:info.pid,start:-1,end:-1,quote:info.quote,parts:info.multi?info.parts:undefined,color:'amber',kind:'夹批',text:''}); };
   bindHighlightBar();
 }
