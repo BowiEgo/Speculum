@@ -3,6 +3,23 @@
 把 `.md` 扔进去就能读：**段下夹批 · 多版本段落对照 · 脚注回跳 · 阅读进度**。
 全部数据存在本机浏览器（IndexedDB，降级 localStorage），不联网、不上传。
 
+## 截图
+
+**桌面端**
+
+<p align="center">
+  <img src="pics/1798727838662.jpg" width="49%" alt="桌面端截图 1">
+  <img src="pics/1798727835202.jpg" width="49%" alt="桌面端截图 2">
+</p>
+
+**移动端**
+
+<p align="center">
+  <img src="pics/1798727804355.jpg" width="30%" alt="移动端截图 1">
+  <img src="pics/WechatIMG2743.jpeg" width="30%" alt="移动端截图 2">
+  <img src="pics/WechatIMG2744.jpeg" width="30%" alt="移动端截图 3">
+</p>
+
 ## 用法
 
 双击 `index.html`（Chrome / Edge / Safari 均可，file:// 直接可用）。
